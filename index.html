@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>多分類線上題目抽選器 | 3大獨立題庫・不重複抽籤系統</title>
+    <title>多分類線上題目抽選器 | 4大獨立題庫・不重複抽籤系統</title>
     <!-- 引入 Tailwind CSS CDN，無需編譯即可直接部署於 GitHub Pages -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts Noto Sans TC 與 Inter -->
@@ -75,7 +75,7 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">多分類線上題目抽選器</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">3 大獨立題庫・不重複抽籤・自動進度保存</p>
+                    <p class="text-xs text-slate-500 hidden sm:block">4 大獨立題庫・不重複抽籤・自動進度保存</p>
                 </div>
             </div>
 
@@ -88,7 +88,7 @@
                 </button>
 
                 <!-- 全部重置按鈕 -->
-                <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部 3 個分類的抽題進度">
+                <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部 4 個分類的抽題進度">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
@@ -113,7 +113,7 @@
     <!-- 主要內容區域 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
-        <!-- 頂部醒目：3 大題庫分類切換分頁 -->
+        <!-- 頂部醒目：4 大題庫分類切換分頁 -->
         <section aria-label="題庫分類選擇">
             <div class="flex items-center justify-between mb-2.5 px-1">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -121,12 +121,12 @@
                     選擇要抽選的題庫分類（點擊切換）
                 </span>
                 <span id="globalOverviewText" class="text-xs font-semibold text-slate-500">
-                    全題庫總進度：已抽 0 / 119 題
+                    全題庫總進度：已抽 0 / 219 題
                 </span>
             </div>
 
-            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <!-- 由 JavaScript 動態渲染 3 張分類切換卡片 -->
+            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- 由 JavaScript 動態渲染 4 張分類切換卡片 -->
             </div>
         </section>
 
@@ -269,7 +269,7 @@
                             <button onclick="exportHistory('current', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="匯出目前分類的抽出紀錄 (CSV)">
                                 匯出本類 CSV
                             </button>
-                            <button onclick="exportHistory('all', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition" title="匯出全部 3 個分類的完整抽取明細 (CSV)">
+                            <button onclick="exportHistory('all', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition" title="匯出全部 4 個分類的完整抽取明細 (CSV)">
                                 匯出全部分類 CSV
                             </button>
                         </div>
@@ -307,7 +307,7 @@
     <!-- 頁尾說明 -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
-            <p>3 個分類的名稱、剩餘題庫與已抽出紀錄皆自動儲存於瀏覽器本機空間（LocalStorage），重新整理不會遺失。</p>
+            <p>4 個分類的名稱、剩餘題庫與已抽出紀錄皆自動儲存於瀏覽器本機空間（LocalStorage），重新整理不會遺失。</p>
             <p>GitHub Pages 單檔免後端版本</p>
         </div>
     </footer>
@@ -318,7 +318,7 @@
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-900">多分類題庫管理與匯入</h3>
-                    <p class="text-xs text-slate-500">可分別自訂 3 個分類名稱，並為各分類匯入或追加獨立題目</p>
+                    <p class="text-xs text-slate-500">可分別自訂 4 個分類名稱，並為各分類匯入或追加獨立題目</p>
                 </div>
                 <button onclick="closeManageModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,12 +330,12 @@
             <div class="p-6 overflow-y-auto space-y-6 flex-1">
                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 1：自訂 3 個題庫分類名稱</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 1：自訂 4 個題庫分類名稱</h4>
                         <button onclick="saveCategoryNamesOnly()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
                             僅儲存名稱變更
                         </button>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-indigo-700 mb-1">分類 1（靛藍主題）</label>
                             <input type="text" id="catNameInput0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
@@ -348,16 +348,21 @@
                             <label class="block text-xs font-bold text-amber-700 mb-1">分類 3（琥珀橘主題）</label>
                             <input type="text" id="catNameInput2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
                         </div>
+                        <div>
+                            <label class="block text-xs font-bold text-rose-700 mb-1">分類 4（玫瑰紅主題）</label>
+                            <input type="text" id="catNameInput3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white">
+                        </div>
                     </div>
                 </div>
 
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 2：選擇要編輯或匯入的目標題庫</h4>
-                        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1" id="modalTargetCatSelector">
+                        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 gap-1" id="modalTargetCatSelector">
                             <button type="button" onclick="selectModalTargetCategory(0)" id="modalCatTab0" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 1</button>
                             <button type="button" onclick="selectModalTargetCategory(1)" id="modalCatTab1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 2</button>
                             <button type="button" onclick="selectModalTargetCategory(2)" id="modalCatTab2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 3</button>
+                            <button type="button" onclick="selectModalTargetCategory(3)" id="modalCatTab3" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 4</button>
                         </div>
                     </div>
 
@@ -439,9 +444,9 @@
         </div>
     </div>
 
-    <!-- JavaScript 核心邏輯（已代入您的 3 個分類與全部 119 題） -->
+    <!-- JavaScript 核心邏輯（已代入您的 4 個分類與全部 219 題） -->
     <script>
-        const STORAGE_KEY = 'github_multi_category_question_picker_v2_custom';
+        const STORAGE_KEY = 'github_multi_category_question_picker_v3_4cats';
 
         const CATEGORY_THEMES = [
             {
@@ -488,6 +493,21 @@
                 progressBg: 'bg-amber-600',
                 statBorder: 'border-amber-200',
                 statText: 'text-amber-600'
+            },
+            {
+                id: 'cat_3',
+                defaultName: '你畫我猜-題目',
+                icon: '✏️',
+                accentBg: 'bg-rose-600',
+                accentHover: 'hover:bg-rose-700',
+                gradientBtn: 'from-rose-600 via-pink-600 to-rose-600',
+                softBg: 'bg-rose-50',
+                softText: 'text-rose-700',
+                borderActive: 'border-rose-500 ring-2 ring-rose-500/20',
+                badgeBg: 'bg-rose-500',
+                progressBg: 'bg-rose-600',
+                statBorder: 'border-rose-200',
+                statText: 'text-rose-600'
             }
         ];
 
@@ -571,8 +591,22 @@
                 '7640', '4257', '9814', '3069', '5472', '9274', '6158', '8306', '2947', '7516',
                 '4682', '1395', '5826', '9742', '3168', '8472', '2619', '5937', '7285', '1642',
                 '9351', '4729', '6815', '2496', '8172', '5369', '1928', '6543', '7831', '4286'
+            ],
+            cat_3: [
+                '大象', '猴子', '兔子', '袋鼠', '企鵝', '長頸鹿', '螃蟹', '蛇', '烏龜', '蝴蝶',
+                '青蛙', '鱷魚', '獅子', '貓咪', '狗狗', '公雞', '鴨子', '熊貓', '鯊魚', '章魚',
+                '刷牙', '洗頭', '洗澡', '睡覺', '打噴嚏', '打哈欠', '跳舞', '唱歌', '跑步', '游泳',
+                '騎腳踏車', '開車', '爬樓梯', '拍照', '打電話', '吃火鍋', '切菜', '擦地板', '摺衣服', '搔癢',
+                '醫生', '警察', '消防員', '老師', '廚師', '理髮師', '牙醫', '郵差', '農夫', '建築工人',
+                '魔術師', '空服員', '攝影師', '歌手', '演員', '漢堡', '披薩', '珍珠奶茶', '冰淇淋', '壽司',
+                '水餃', '西瓜', '香蕉', '玉米', '雞腿', '蛋糕', '吃泡麵', '吃辣椒', '喝珍珠奶茶', '吃檸檬',
+                '遲到', '被蚊子叮', '踩到香蕉皮', '被老闆罵', '中樂透', '求婚', '過生日', '搭飛機', '搭電梯', '迷路',
+                '看到蟑螂', '被狗追', '忘記帶錢包', '找不到手機', '偷偷吃東西', '機器人', '殭屍', '超人', '蜘蛛人', '嬰兒哭鬧',
+                '模特兒走秀', '拔河', '舉重', '打保齡球', '打高爾夫球', '玩雲霄飛車', '談戀愛', '被雷打到', '假裝很有錢', '老人家走路'
             ]
         };
+
+        const CATEGORY_COUNT = CATEGORY_THEMES.length;
 
         function createCategoryData(index) {
             const theme = CATEGORY_THEMES[index];
@@ -590,11 +624,7 @@
         function createDefaultState() {
             return {
                 activeCategoryIndex: 0,
-                categories: [
-                    createCategoryData(0),
-                    createCategoryData(1),
-                    createCategoryData(2)
-                ],
+                categories: Array.from({ length: CATEGORY_COUNT }, (_, idx) => createCategoryData(idx)),
                 soundEnabled: false,
                 spoilerHidden: false,
                 rightTab: 'history'
@@ -620,7 +650,7 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.categories) && parsed.categories.length === 3) {
+                if (Array.isArray(parsed.categories) && parsed.categories.length === CATEGORY_COUNT) {
                     appState = {
                         ...createDefaultState(),
                         ...parsed,
@@ -980,7 +1010,8 @@
             const cat = getActiveCat();
             const removed = cat.remainingQuestions[index];
             cat.remainingQuestions.splice(index, 1);
-            cat.initialQuestions = cat.initialQuestions.filter((_, i) => i !== index || cat.remainingQuestions.includes(removed));
+            const initIdx = cat.initialQuestions.indexOf(removed);
+            if (initIdx !== -1) cat.initialQuestions.splice(initIdx, 1);
             saveState();
             renderCategoryTabs();
             renderActiveCategoryWorkspace();
@@ -1030,9 +1061,9 @@
         }
 
         function openManageModal(targetIndex = appState.activeCategoryIndex) {
-            document.getElementById('catNameInput0').value = appState.categories[0].name;
-            document.getElementById('catNameInput1').value = appState.categories[1].name;
-            document.getElementById('catNameInput2').value = appState.categories[2].name;
+            for (let i = 0; i < CATEGORY_COUNT; i++) {
+                document.getElementById(`catNameInput${i}`).value = appState.categories[i].name;
+            }
 
             selectModalTargetCategory(targetIndex, true);
             const modal = document.getElementById('manageModal');
@@ -1051,7 +1082,7 @@
             modalTargetCatIndex = idx;
             const cat = appState.categories[idx];
 
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < CATEGORY_COUNT; i++) {
                 const btn = document.getElementById(`modalCatTab${i}`);
                 const theme = getTheme(i);
                 if (i === idx) {
@@ -1071,7 +1102,7 @@
         }
 
         function syncInputsToNames() {
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < CATEGORY_COUNT; i++) {
                 const val = document.getElementById(`catNameInput${i}`).value.trim();
                 appState.categories[i].name = val || CATEGORY_THEMES[i].defaultName;
             }
@@ -1082,7 +1113,7 @@
             saveState();
             renderAll();
             selectModalTargetCategory(modalTargetCatIndex, false);
-            showToast('3 個分類名稱已更新並儲存！');
+            showToast('4 個分類名稱已更新並儲存！');
         }
 
         function clearTextareaForPaste() {
@@ -1180,8 +1211,8 @@
             const descEl = document.getElementById('resetModalDesc');
 
             if (mode === 'all') {
-                titleEl.textContent = '確定要重置「全部 3 個分類」嗎？';
-                descEl.textContent = '這將會清空全部 3 個分類的已抽出紀錄，並將各自原本的題目全部放回剩餘題庫中。';
+                titleEl.textContent = '確定要重置「全部 4 個分類」嗎？';
+                descEl.textContent = '這將會清空全部 4 個分類的已抽出紀錄，並將各自原本的題目全部放回剩餘題庫中。';
             } else {
                 titleEl.textContent = `確定要重置「${cat.name}」嗎？`;
                 descEl.textContent = `這將會清空「${cat.name}」的已抽出紀錄，並將該分類原本的 ${cat.initialQuestions.length} 道題目全部放回剩餘題庫。`;
@@ -1205,7 +1236,7 @@
                     cat.history = [];
                     cat.lastDrawnQuestion = null;
                 });
-                showToast('全部 3 個分類的抽題進度已重置！');
+                showToast('全部 4 個分類的抽題進度已重置！');
             } else {
                 const cat = getActiveCat();
                 cat.remainingQuestions = [...cat.initialQuestions];
