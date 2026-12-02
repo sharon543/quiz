@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多分類線上題目抽選器 | 3大獨立題庫・不重複抽籤系統</title>
+    <!-- 引入 Tailwind CSS CDN，無需編譯即可直接部署於 GitHub Pages -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定義捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 全螢幕投影模式時的文字微調 */
+        #stageCard:fullscreen {
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #ffffff;
+        }
+        #stageCard:fullscreen #questionText {
+            font-size: clamp(2.25rem, 5vw, 4.75rem);
+            line-height: 1.35;
+        }
+    </style>
+</head>
+<body class="bg-slate-100/80 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- 品牌標題 -->
+            <div class="flex items-center gap-3">
+                <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md transition-colors duration-300 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">多分類線上題目抽選器</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">3 大獨立題庫・不重複抽籤・自動進度保存</p>
+                </div>
+            </div>
+
+            <!-- 右側功能按鈕群 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- 音效開關按鈕 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="切換抽籤音效">
+                    <span id="soundIcon">🔇</span>
+                    <span class="hidden md:inline" id="soundLabel">音效已靜音</span>
+                </button>
+
+                <!-- 全部重置按鈕 -->
+                <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部 3 個分類的抽題進度">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">重置全部分類</span>
+                </button>
+
+                <!-- 多分類題庫管理 / 匯入按鈕 -->
+                <button onclick="openManageModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>題庫管理 / 匯入</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息框 (Toast Notification) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主要內容區域 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+        <!-- ========================================== -->
+        <!-- 頂部醒目：3 大題庫分類切換分頁 (Category Tabs) -->
+        <!-- ========================================== -->
+        <section aria-label="題庫分類選擇">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    選擇要抽選的題庫分類（點擊切換）
+                </span>
+                <span id="globalOverviewText" class="text-xs font-semibold text-slate-500">
+                    全題庫總進度：已抽 0 / 300 題
+                </span>
+            </div>
+
+            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <!-- 由 JavaScript 動態渲染 3 張分類切換卡片 -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 雙欄主工作區：左側抽題舞台 + 右側紀錄/題庫預覽 -->
+        <!-- ========================================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- 左側主舞台 (佔 7 欄) -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+                
+                <!-- 當前分類數據統計列 -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm text-center">
+                        <p class="text-xs font-medium text-slate-500 mb-1">本類總題數</p>
+                        <p id="totalCountDisplay" class="text-2xl sm:text-3xl font-black text-slate-800">100</p>
+                    </div>
+                    <div id="remainingStatCard" class="bg-white rounded-2xl p-3.5 sm:p-4 border-2 border-indigo-200 shadow-sm text-center transition-colors">
+                        <p id="remainingStatLabel" class="text-xs font-bold text-indigo-600 mb-1">本類剩餘題庫</p>
+                        <p id="remainingCountDisplay" class="text-2xl sm:text-3xl font-black text-indigo-600">100</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm text-center">
+                        <p class="text-xs font-medium text-slate-500 mb-1">本類已抽出</p>
+                        <p id="drawnCountDisplay" class="text-2xl sm:text-3xl font-black text-slate-700">0</p>
+                    </div>
+                </div>
+
+                <!-- 抽籤主顯示舞台卡片 (支援 Fullscreen 全螢幕投影) -->
+                <div id="stageCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden flex flex-col transition-all">
+                    <!-- 舞台頂部狀態列 -->
+                    <div id="stageHeaderBar" class="bg-slate-900 text-white px-5 sm:px-6 py-3.5 flex items-center justify-between gap-2 transition-colors duration-300">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="stageCategoryBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-500 text-white shrink-0">
+                                分類一（基礎題）
+                            </span>
+                            <span id="stageStatusText" class="text-xs sm:text-sm font-medium text-slate-300 truncate">準備就緒・點擊下方按鈕開始</span>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="currentDrawBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 text-white">第 1 抽</span>
+                            <!-- 全螢幕投影切換按鈕 -->
+                            <button onclick="toggleStageFullscreen()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="切換全螢幕放大顯示（適合投影）">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 題目顯示核心區 -->
+                    <div class="p-6 sm:p-10 min-h-[260px] sm:min-h-[310px] flex-1 flex flex-col items-center justify-center text-center relative bg-gradient-to-b from-white to-slate-50/70">
+                        
+                        <!-- 初始引導畫面 -->
+                        <div id="emptyStageState" class="max-w-md mx-auto">
+                            <div id="emptyStageIcon" class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner transition-colors">
+                                🎯
+                            </div>
+                            <h2 id="emptyStageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">目前題庫：分類一（基礎題）</h2>
+                            <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
+                                此分類目前共有 <span id="introCountText" class="font-bold text-slate-800">100</span> 道題目。每次抽出的題目將會從本分類題庫中永久移除，保證絕不重複！
+                            </p>
+                        </div>
+
+                        <!-- 抽出的題目文字顯示區 -->
+                        <div id="questionDisplayContainer" class="hidden w-full">
+                            <p id="questionText" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-normal break-words">
+                                <!-- 動態填入抽出的題目 -->
+                            </p>
+                        </div>
+
+                        <!-- 該分類全數抽完提示畫面 -->
+                        <div id="finishedStageState" class="hidden max-w-md mx-auto">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl">
+                                🏆
+                            </div>
+                            <h2 id="finishedStageTitle" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">本分類題目已全數抽完！</h2>
+                            <p class="text-sm sm:text-base text-slate-500">
+                                您可以點擊上方分頁切換至其他分類繼續抽題，或點擊下方「重置本分類」將題目放回重抽。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 舞台底部輔助操作列 -->
+                    <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button id="copyCurrentBtn" onclick="copyCurrentQuestion()" disabled class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                </svg>
+                                <span>複製當前題目</span>
+                            </button>
+
+                            <button onclick="openManageModal(appState.activeCategoryIndex)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm">
+                                <span>✏️ 編輯本類題庫</span>
+                            </button>
+                        </div>
+
+                        <button onclick="openResetModal('current')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200/70 hover:bg-rose-100 transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <span>重置本分類</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 巨型主抽選按鈕 (依當前分類動態變換主題色) -->
+                <button id="drawBtn" onclick="startDraw()" class="w-full py-5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer">
+                    <span id="drawBtnIcon" class="text-2xl sm:text-3xl">🎲</span>
+                    <span id="drawBtnText">抽選「分類一（基礎題）」</span>
+                </button>
+
+                <!-- 當前分類抽題進度條 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between text-xs font-semibold text-slate-500 mb-2">
+                        <span id="progressLabelText">本分類抽題進度</span>
+                        <span id="progressPercentText">0% (0 / 100)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="progressBarFill" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側資訊面板：當前分類的已抽出紀錄 & 剩餘題庫預覽 (佔 5 欄) -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[570px] lg:h-[650px]">
+                
+                <!-- 分頁切換標籤列 -->
+                <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1.5 shrink-0">
+                    <button id="tabHistoryBtn" onclick="switchRightTab('history')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm">
+                        <span>本類已抽出紀錄</span>
+                        <span id="tabHistoryBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700 font-extrabold">0</span>
+                    </button>
+                    <button id="tabRemainingBtn" onclick="switchRightTab('remaining')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:bg-white/60">
+                        <span>本類剩餘題庫</span>
+                        <span id="tabRemainingBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-200/80 text-slate-700 font-extrabold">100</span>
+                    </button>
+                </div>
+
+                <!-- 分頁 1：已抽出紀錄面板 -->
+                <div id="panelHistory" class="flex-1 flex flex-col overflow-hidden">
+                    <!-- 工具列：匯出當前分類或全部分類紀錄 -->
+                    <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-white shrink-0">
+                        <span class="text-xs font-medium text-slate-500">最新抽出在最上方</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="exportHistory('current', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="匯出目前分類的抽出紀錄 (CSV)">
+                                匯出本類 CSV
+                            </button>
+                            <button onclick="exportHistory('all', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition" title="匯出全部 3 個分類的完整抽取明細 (CSV)">
+                                匯出全部分類 CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 已抽出列表容器 -->
+                    <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+                        <!-- 動態產生紀錄項目 -->
+                    </div>
+                </div>
+
+                <!-- 分頁 2：剩餘題庫預覽面板 -->
+                <div id="panelRemaining" class="hidden flex-1 flex flex-col overflow-hidden">
+                    <!-- 工具列：防劇透遮罩開關 -->
+                    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 gap-2">
+                        <button id="spoilerToggleBtn" onclick="toggleSpoilerMode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5">
+                            <span id="spoilerIcon">👁️</span>
+                            <span id="spoilerText">隱藏題目內容（防劇透）</span>
+                        </button>
+                        <button onclick="openManageModal(appState.activeCategoryIndex)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">
+                            批量管理
+                        </button>
+                    </div>
+
+                    <!-- 快速新增單一題目至當前分類 -->
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex gap-2 shrink-0">
+                        <input type="text" id="quickAddInput" placeholder="輸入新題目按 Enter 加入本分類..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" onkeypress="if(event.key === 'Enter') quickAddQuestion()">
+                        <button onclick="quickAddQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition">
+                            + 加入
+                        </button>
+                    </div>
+
+                    <!-- 剩餘題庫列表容器 -->
+                    <div id="remainingListContainer" class="flex-1 overflow-y-auto p-4 space-y-2">
+                        <!-- 動態產生剩餘題目 -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾說明 -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+            <p>3 個分類的名稱、剩餘題庫與已抽出紀錄皆自動儲存於瀏覽器本機空間（LocalStorage），重新整理不會遺失。</p>
+            <p>GitHub Pages 單檔免後端版本</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 彈窗 1：多分類題庫管理、重新命名與批量匯入 Modal -->
+    <!-- ========================================== -->
+    <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-pop-in">
+            <!-- Modal 標題 -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">多分類題庫管理與匯入</h3>
+                    <p class="text-xs text-slate-500">可分別自訂 3 個分類名稱，並為各分類匯入或追加獨立題目</p>
+                </div>
+                <button onclick="closeManageModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal 內容區 -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                
+                <!-- 區塊 A：3 個分類名稱自訂設定 -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 1：自訂 3 個題庫分類名稱</h4>
+                        <button onclick="saveCategoryNamesOnly()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                            僅儲存名稱變更
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-indigo-700 mb-1">分類 1（靛藍主題）</label>
+                            <input type="text" id="catNameInput0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-emerald-700 mb-1">分類 2（翡翠綠主題）</label>
+                            <input type="text" id="catNameInput1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-700 mb-1">分類 3（琥珀橘主題）</label>
+                            <input type="text" id="catNameInput2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 區塊 B：選擇目標分類並編輯/匯入題目 -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 2：選擇要編輯或匯入的目標題庫</h4>
+                        <!-- 選擇編輯哪個分類的分頁鈕 -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1" id="modalTargetCatSelector">
+                            <button type="button" onclick="selectModalTargetCategory(0)" id="modalCatTab0" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 1</button>
+                            <button type="button" onclick="selectModalTargetCategory(1)" id="modalCatTab1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 2</button>
+                            <button type="button" onclick="selectModalTargetCategory(2)" id="modalCatTab2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">分類 3</button>
+                        </div>
+                    </div>
+
+                    <!-- 快捷工具按鈕列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="clearTextareaForPaste()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+                                🗑️ 清空輸入框以便貼上
+                            </button>
+                            <button type="button" onclick="loadCurrentCatRemainingToTextarea()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                載入目前剩餘題庫
+                            </button>
+                        </div>
+
+                        <!-- 上傳檔案按鈕 -->
+                        <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 cursor-pointer transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <span>上傳 .TXT / .CSV</span>
+                            <input type="file" id="fileUploadInput" accept=".txt,.csv" class="hidden" onchange="handleFileUpload(event)">
+                        </label>
+                    </div>
+
+                    <!-- 多行文字輸入框 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="questionsTextarea" id="textareaTargetLabel" class="text-xs font-bold text-slate-700">正在編輯「分類一（基礎題）」的題目清單（每行一題）：</label>
+                            <span id="textareaLineCount" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">目前共 0 題</span>
+                        </div>
+                        <textarea id="questionsTextarea" rows="9" oninput="updateTextareaLineCount()" placeholder="請在此貼上題目，每行代表一題...&#10;（系統會自動過濾空白行）" class="w-full p-4 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm leading-relaxed font-mono bg-slate-50/50"></textarea>
+                    </div>
+
+                    <!-- 匯入模式選擇（覆蓋 vs 追加） -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
+                            <input type="radio" name="importMode" value="overwrite" checked class="mt-1 text-indigo-600 focus:ring-indigo-500">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-800">覆蓋該分類題庫（推薦）</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">以輸入框內容取代該分類全部題目，並清空該分類的已抽出紀錄。</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
+                            <input type="radio" name="importMode" value="append" class="mt-1 text-indigo-600 focus:ring-indigo-500">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-800">追加至該分類題庫</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">保留該分類現有的剩餘題目與抽出紀錄，將新題目加入抽籤池。</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 底部按鈕 -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
+                <button onclick="closeManageModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                    關閉
+                </button>
+                <button onclick="applyModalImport()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition">
+                    儲存名稱並匯入題庫
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 彈窗 2：重置確認 Modal (支援單一分類或全部分類) -->
+    <!-- ========================================== -->
+    <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 animate-pop-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-4">
+                🔄
+            </div>
+            <h3 id="resetModalTitle" class="text-xl font-extrabold text-slate-900 mb-2">確定要重置本分類嗎？</h3>
+            <p id="resetModalDesc" class="text-sm text-slate-600 leading-relaxed mb-6">
+                這將會清空本分類的「已抽出紀錄」，並將原本的題目全部放回本分類的剩餘題庫中。
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    取消
+                </button>
+                <button onclick="confirmResetAction()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md transition">
+                    確定還原題目
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JavaScript 核心邏輯 -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY = 'github_multi_category_question_picker_v2';
+
+        // 3 個分類的主題色調配置（靛藍、翡翠綠、琥珀橘）
+        const CATEGORY_THEMES = [
+            {
+                id: 'cat_0',
+                defaultName: '分類一（基礎題）',
+                icon: '📘',
+                accentBg: 'bg-indigo-600',
+                accentHover: 'hover:bg-indigo-700',
+                gradientBtn: 'from-indigo-600 via-violet-600 to-indigo-600',
+                softBg: 'bg-indigo-50',
+                softText: 'text-indigo-700',
+                borderActive: 'border-indigo-500 ring-2 ring-indigo-500/20',
+                badgeBg: 'bg-indigo-100 text-indigo-800',
+                progressBg: 'bg-indigo-600'
+            },
+            {
+                id: 'cat_1',
+                defaultName: '分類二（進階題）',
+                icon: '📗',
+                accentBg: 'bg-emerald-600',
+                accentHover: 'hover:bg-emerald-700',
+                gradientBtn: 'from-emerald-600 via-teal-600 to-emerald-600',
+                softBg: 'bg-emerald-50',
+                softText: 'text-emerald-700',
+                borderActive: 'border-emerald-500 ring-2 ring-emerald-500/20',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                progressBg: 'bg-emerald-600'
+            },
+            {
+                id: 'cat_2',
+                defaultName: '分類三（魔王題）',
+                icon: '📙',
+                accentBg: 'bg-amber-600',
+                accentHover: 'hover:bg-amber-700',
+                gradientBtn: 'from-amber-500 via-orange-600 to-amber-600',
+                softBg: 'bg-amber-50',
+                softText: 'text-amber-700',
+                borderActive: 'border-amber-500 ring-2 ring-amber-500/20',
+                badgeBg: 'bg-amber-100 text-amber-800',
+                progressBg: 'bg-amber-500'
+            }
+        ];
+
+        // 為 3 個分類產生各自的預設 100 道示範題目
+        function generateDefaultQuestionsForCategory(catIndex) {
+            const sampleSets = [
+                [
+                    "請分享一個你最難忘的旅行經驗",
+                    "最近看過最推薦的一本書或電影是什麼？",
+                    "週末放假時，你最喜歡如何度過一天的時光？",
+                    "你最喜歡的一道美食或家常菜是什麼？",
+                    "如果可以養一隻任何種類的寵物，你會選什麼？"
+                ],
+                [
+                    "請分享一個你在工作或學習中克服困難的經驗",
+                    "在團隊合作中，你通常扮演什麼樣的角色？",
+                    "你認為未來五年內，哪項科技會最深刻改變生活？",
+                    "如果可以重學一項新技能，你最想學什麼？",
+                    "請分享一個你從失敗中學到的寶貴教訓"
+                ],
+                [
+                    "如果明天醒來擁有一種超能力，你會如何運用它？",
+                    "如果能與歷史上任何一位名人共進晚餐，你會選誰？為什麼？",
+                    "在無人島上只能帶三樣東西，你會帶哪三樣？",
+                    "如果時間可以倒流回到十年前，你會對當時的自己說什麼？",
+                    "你認為什麼才是真正的成功與幸福？"
+                ]
+            ];
+
+            const prefixLabels = ["基礎題", "進階題", "魔王題"];
+            const topics = sampleSets[catIndex] || sampleSets[0];
+            const list = [];
+            for (let i = 1; i <= 100; i++) {
+                const topic = topics[(i - 1) % topics.length];
+                list.push(`【${prefixLabels[catIndex]} #${i}】${topic}`);
+            }
+            return list;
+        }
+
+        // 建立初始預設狀態
+        function createDefaultState() {
+            return {
+                activeCategoryIndex: 0,
+                soundEnabled: false,
+                spoilerHidden: false,
+                categories: CATEGORY_THEMES.map((theme, idx) => {
+                    const defaultList = generateDefaultQuestionsForCategory(idx);
+                    return {
+                        name: theme.defaultName,
+                        originalQuestions: [...defaultList],
+                        remainingQuestions: [...defaultList],
+                        drawnHistory: [],      // { order: 1, text: "...", timestamp: "12:00:00" }
+                        currentQuestion: null  // 該分類目前顯示於主舞台的題目物件
+                    };
+                })
+            };
+        }
+
+        let appState = createDefaultState();
+        let isDrawing = false;
+        let audioCtx = null;
+        let modalTargetCatIndex = 0;
+        let pendingResetScope = 'current'; // 'current' 或 'all'
+
+        // ==========================================
+        // 初始化與 LocalStorage 存取
+        // ==========================================
+        function initApp() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    if (Array.isArray(parsed.categories) && parsed.categories.length === 3) {
+                        appState = { ...createDefaultState(), ...parsed };
+                    }
+                } catch (e) {
+                    console.error("讀取本地儲存資料失敗，將載入預設 3 分類題庫", e);
+                }
+            }
+            saveState();
+            updateSoundUI();
+            updateSpoilerUI();
+            renderAll();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast("警告：無法儲存進度至瀏覽器空間", "error");
+            }
+        }
+
+        function getActiveCategory() {
+            return appState.categories[appState.activeCategoryIndex];
+        }
+
+        function getActiveTheme() {
+            return CATEGORY_THEMES[appState.activeCategoryIndex];
+        }
+
+        // ==========================================
+        // 分類切換功能
+        // ==========================================
+        function switchCategory(index) {
+            if (isDrawing) {
+                showToast("正在抽題中，請稍候再切換分類", "warning");
+                return;
+            }
+            if (index < 0 || index > 2) return;
+            appState.activeCategoryIndex = index;
+            saveState();
+            renderAll();
+        }
+
+        // ==========================================
+        // Web Audio API 合成音效
+        // ==========================================
+        function playTickSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(540, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(190, audioCtx.currentTime + 0.04);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.045);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const startTime = audioCtx.currentTime + idx * 0.07;
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.15, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            if (appState.soundEnabled) {
+                playTickSound();
+                showToast("已開啟抽籤音效", "info");
+            } else {
+                showToast("已將音效靜音", "info");
+            }
+            saveState();
+            updateSoundUI();
+        }
+
+        function updateSoundUI() {
+            document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = appState.soundEnabled ? '音效已開啟' : '音效已靜音';
+        }
+
+        // ==========================================
+        // 核心抽籤邏輯（針對當前分類）
+        // ==========================================
+        function startDraw() {
+            if (isDrawing) return;
+            const activeCat = getActiveCategory();
+            if (activeCat.remainingQuestions.length === 0) {
+                showToast(`「${activeCat.name}」的題目已經全部抽完囉！`, "warning");
+                return;
+            }
+
+            isDrawing = true;
+            const drawBtn = document.getElementById('drawBtn');
+            const drawBtnText = document.getElementById('drawBtnText');
+            const drawBtnIcon = document.getElementById('drawBtnIcon');
+            const stageStatusText = document.getElementById('stageStatusText');
+            const emptyStageState = document.getElementById('emptyStageState');
+            const finishedStageState = document.getElementById('finishedStageState');
+            const questionDisplayContainer = document.getElementById('questionDisplayContainer');
+            const questionTextEl = document.getElementById('questionText');
+            const currentDrawBadge = document.getElementById('currentDrawBadge');
+
+            drawBtn.disabled = true;
+            drawBtnText.textContent = `正在從「${activeCat.name}」隨機抽選...`;
+            drawBtnIcon.classList.add('animate-spin');
+            stageStatusText.textContent = "題庫隨機滾動中...";
+            currentDrawBadge.classList.add('hidden');
+
+            emptyStageState.classList.add('hidden');
+            finishedStageState.classList.add('hidden');
+            questionDisplayContainer.classList.remove('hidden');
+            questionTextEl.classList.remove('animate-pop-in');
+            questionTextEl.classList.add('text-slate-400');
+
+            const pool = activeCat.remainingQuestions;
+            const totalSteps = pool.length === 1 ? 4 : 18;
+            let currentStep = 0;
+
+            function rollStep() {
+                currentStep++;
+                const previewIdx = Math.floor(Math.random() * pool.length);
+                questionTextEl.textContent = pool[previewIdx];
+                playTickSound();
+
+                if (currentStep < totalSteps) {
+                    const delay = 35 + Math.pow(currentStep / totalSteps, 2) * 110;
+                    setTimeout(rollStep, delay);
+                } else {
+                    finalizeDraw();
+                }
+            }
+
+            rollStep();
+        }
+
+        function finalizeDraw() {
+            const activeCat = getActiveCategory();
+            const poolLength = activeCat.remainingQuestions.length;
+
+            // 使用加密級隨機數選出最終索引
+            let selectedIndex = 0;
+            if (window.crypto && window.crypto.getRandomValues) {
+                const array = new Uint32Array(1);
+                window.crypto.getRandomValues(array);
+                selectedIndex = array[0] % poolLength;
+            } else {
+                selectedIndex = Math.floor(Math.random() * poolLength);
+            }
+
+            // 從該分類的剩餘題庫中取出並移除該題目（保證不重複）
+            const [selectedQuestion] = activeCat.remainingQuestions.splice(selectedIndex, 1);
+
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const drawRecord = {
+                order: activeCat.drawnHistory.length + 1,
+                text: selectedQuestion,
+                timestamp: timeStr
+            };
+
+            activeCat.drawnHistory.push(drawRecord);
+            activeCat.currentQuestion = drawRecord;
+            saveState();
+
+            playWinSound();
+            isDrawing = false;
+
+            document.getElementById('drawBtnIcon').classList.remove('animate-spin');
+            const questionTextEl = document.getElementById('questionText');
+            questionTextEl.classList.remove('text-slate-400');
+            void questionTextEl.offsetWidth;
+            questionTextEl.classList.add('animate-pop-in');
+
+            renderAll();
+        }
+
+        // ==========================================
+        // 畫面完整渲染更新 (UI Render)
+        // ==========================================
+        function renderAll() {
+            renderCategoryTabs();
+
+            const activeCat = getActiveCategory();
+            const theme = getActiveTheme();
+
+            const total = activeCat.originalQuestions.length;
+            const remaining = activeCat.remainingQuestions.length;
+            const drawn = activeCat.drawnHistory.length;
+
+            // 1. 更新品牌與主題色調
+            document.getElementById('brandLogoBox').className = `w-10 h-10 rounded-xl ${theme.accentBg} flex items-center justify-center text-white shadow-md transition-colors duration-300 shrink-0`;
+            document.getElementById('remainingStatCard').className = `bg-white rounded-2xl p-3.5 sm:p-4 border-2 ${theme.borderActive} shadow-sm text-center transition-all`;
+            document.getElementById('remainingStatLabel').className = `text-xs font-bold ${theme.softText} mb-1`;
+            document.getElementById('remainingCountDisplay').className = `text-2xl sm:text-3xl font-black ${theme.softText}`;
+
+            // 2. 更新數字儀表板
+            document.getElementById('totalCountDisplay').textContent = total;
+            document.getElementById('remainingCountDisplay').textContent = remaining;
+            document.getElementById('drawnCountDisplay').textContent = drawn;
+            document.getElementById('tabHistoryBadge').textContent = drawn;
+            document.getElementById('tabRemainingBadge').textContent = remaining;
+
+            // 3. 更新進度條
+            const percent = total > 0 ? Math.round((drawn / total) * 100) : 0;
+            document.getElementById('progressLabelText').textContent = `「${activeCat.name}」抽題進度`;
+            document.getElementById('progressPercentText').textContent = `${percent}% (${drawn} / ${total})`;
+            const progressFill = document.getElementById('progressBarFill');
+            progressFill.className = `${theme.progressBg} h-full rounded-full transition-all duration-500`;
+            progressFill.style.width = `${percent}%`;
+
+            // 4. 更新主舞台狀態
+            const stageCategoryBadge = document.getElementById('stageCategoryBadge');
+            stageCategoryBadge.textContent = `${theme.icon} ${activeCat.name}`;
+            stageCategoryBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${theme.accentBg} text-white shrink-0 transition-colors`;
+
+            const emptyStageState = document.getElementById('emptyStageState');
+            const finishedStageState = document.getElementById('finishedStageState');
+            const questionDisplayContainer = document.getElementById('questionDisplayContainer');
+            const questionTextEl = document.getElementById('questionText');
+            const currentDrawBadge = document.getElementById('currentDrawBadge');
+            const stageStatusText = document.getElementById('stageStatusText');
+            const copyCurrentBtn = document.getElementById('copyCurrentBtn');
+
+            if (activeCat.currentQuestion) {
+                emptyStageState.classList.add('hidden');
+                finishedStageState.classList.add('hidden');
+                questionDisplayContainer.classList.remove('hidden');
+                questionTextEl.textContent = activeCat.currentQuestion.text;
+
+                currentDrawBadge.textContent = `第 ${activeCat.currentQuestion.order} 抽`;
+                currentDrawBadge.classList.remove('hidden');
+                stageStatusText.textContent = `抽出時間：${activeCat.currentQuestion.timestamp}`;
+                copyCurrentBtn.disabled = false;
+            } else if (remaining === 0 && total > 0) {
+                emptyStageState.classList.add('hidden');
+                questionDisplayContainer.classList.add('hidden');
+                finishedStageState.classList.remove('hidden');
+                document.getElementById('finishedStageTitle').textContent = `「${activeCat.name}」已全數抽完！`;
+                currentDrawBadge.classList.add('hidden');
+                stageStatusText.textContent = "本分類已無剩餘題目";
+                copyCurrentBtn.disabled = true;
+            } else {
+                emptyStageState.classList.remove('hidden');
+                questionDisplayContainer.classList.add('hidden');
+                finishedStageState.classList.add('hidden');
+                currentDrawBadge.classList.add('hidden');
+
+                const emptyIcon = document.getElementById('emptyStageIcon');
+                emptyIcon.textContent = theme.icon;
+                emptyIcon.className = `w-16 h-16 rounded-2xl ${theme.softBg} ${theme.softText} flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner transition-colors`;
+                document.getElementById('emptyStageTitle').textContent = `目前題庫：${activeCat.name}`;
+                document.getElementById('introCountText').textContent = remaining;
+                stageStatusText.textContent = "準備就緒・點擊下方按鈕開始";
+                copyCurrentBtn.disabled = true;
+            }
+
+            // 5. 更新主抽選按鈕
+            const drawBtn = document.getElementById('drawBtn');
+            const drawBtnText = document.getElementById('drawBtnText');
+            const drawBtnIcon = document.getElementById('drawBtnIcon');
+
+            if (remaining === 0) {
+                drawBtn.disabled = true;
+                drawBtn.className = "w-full py-5 px-8 rounded-2xl bg-slate-300 text-slate-500 cursor-not-allowed font-black text-xl sm:text-2xl tracking-wide transition-all flex items-center justify-center gap-3";
+                drawBtnIcon.textContent = "✅";
+                drawBtnText.textContent = `「${activeCat.name}」已全數抽完`;
+            } else {
+                drawBtn.disabled = false;
+                drawBtn.className = `w-full py-5 px-8 rounded-2xl bg-gradient-to-r ${theme.gradientBtn} hover:opacity-95 active:scale-[0.99] text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer`;
+                drawBtnIcon.textContent = "🎲";
+                drawBtnText.textContent = `抽選「${activeCat.name}」（剩 ${remaining} 題）`;
+            }
+
+            // 6. 渲染右側列表
+            renderHistoryList();
+            renderRemainingList();
+        }
+
+        // 渲染頂部 3 個分類切換卡片與全題庫總進度
+        function renderCategoryTabs() {
+            const grid = document.getElementById('categoryTabsGrid');
+            let globalDrawn = 0;
+            let globalTotal = 0;
+
+            grid.innerHTML = appState.categories.map((cat, idx) => {
+                const theme = CATEGORY_THEMES[idx];
+                const isActive = idx === appState.activeCategoryIndex;
+                const total = cat.originalQuestions.length;
+                const remaining = cat.remainingQuestions.length;
+                const drawn = cat.drawnHistory.length;
+                const percent = total > 0 ? Math.round((drawn / total) * 100) : 0;
+
+                globalDrawn += drawn;
+                globalTotal += total;
+
+                return `
+                    <button type="button" onclick="switchCategory(${idx})"
+                        class="text-left p-4 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between gap-2.5 cursor-pointer relative overflow-hidden
+                        ${isActive ? `bg-white ${theme.borderActive} shadow-md` : 'bg-white/70 hover:bg-white border-slate-200/80 opacity-85 hover:opacity-100'}">
+                        
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xl shrink-0">${theme.icon}</span>
+                                <span class="font-extrabold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(cat.name)}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${isActive ? theme.badgeBg : 'bg-slate-100 text-slate-600'}">
+                                剩 ${remaining} / ${total}
+                            </span>
+                        </div>
+
+                        <!-- 迷你進度條 -->
+                        <div class="w-full space-y-1">
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                <div class="${theme.progressBg} h-full rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-semibold text-slate-400">
+                                <span>${isActive ? '● 目前使用中' : '點擊切換'}</span>
+                                <span>已抽 ${drawn} 題</span>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('globalOverviewText').textContent = `全題庫總進度：已抽 ${globalDrawn} / ${globalTotal} 題`;
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyListContainer');
+            const activeCat = getActiveCategory();
+            const theme = getActiveTheme();
+
+            if (activeCat.drawnHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4 text-slate-400">
+                        <span class="text-3xl mb-2">📭</span>
+                        <p class="text-sm font-bold text-slate-600">「${escapeHtml(activeCat.name)}」尚未抽出任何題目</p>
+                        <p class="text-xs mt-1">點擊左側按鈕抽題後，本分類紀錄會顯示於此</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const reversed = [...activeCat.drawnHistory].reverse();
+            container.innerHTML = reversed.map((item, idx) => {
+                const isLatest = idx === 0;
+                return `
+                    <div class="p-3.5 rounded-2xl border ${isLatest ? `${theme.softBg} border-slate-300 shadow-sm` : 'bg-white border-slate-100 hover:border-slate-200'} transition flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-black shrink-0 ${isLatest ? `${theme.accentBg} text-white` : 'bg-slate-100 text-slate-600'}">
+                            #${item.order}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 break-words leading-snug">${escapeHtml(item.text)}</p>
+                            <p class="text-[11px] text-slate-400 mt-1">抽出時間：${item.timestamp}</p>
+                        </div>
+                        <button onclick="copyText('${escapeForJs(item.text)}')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition shrink-0" title="複製此題">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRemainingList() {
+            const container = document.getElementById('remainingListContainer');
+            const activeCat = getActiveCategory();
+
+            if (activeCat.remainingQuestions.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4 text-slate-400">
+                        <span class="text-3xl mb-2">✨</span>
+                        <p class="text-sm font-bold text-slate-600">「${escapeHtml(activeCat.name)}」剩餘題庫已清空</p>
+                        <p class="text-xs mt-1">本分類所有題目皆已抽出完畢</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activeCat.remainingQuestions.map((qText, index) => {
+                const displayContent = appState.spoilerHidden
+                    ? `<span class="italic text-slate-400 select-none">●●●●●●●●（已開啟防劇透隱藏）</span>`
+                    : escapeHtml(qText);
+
+                return `
+                    <div class="px-3.5 py-2.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:border-slate-200 transition flex items-center justify-between gap-2 group">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="text-xs font-mono font-semibold text-slate-400 w-6 shrink-0">${index + 1}.</span>
+                            <p class="text-xs sm:text-sm text-slate-700 truncate">${displayContent}</p>
+                        </div>
+                        <button onclick="removeSingleRemaining(${index})" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-slate-400 hover:text-rose-600 rounded transition shrink-0" title="從本分類移除此題">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 右側分頁切換、全螢幕、防劇透、快速增刪
+        // ==========================================
+        function switchRightTab(tabName) {
+            const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+            const tabRemainingBtn = document.getElementById('tabRemainingBtn');
+            const panelHistory = document.getElementById('panelHistory');
+            const panelRemaining = document.getElementById('panelRemaining');
+
+            if (tabName === 'history') {
+                tabHistoryBtn.className = "py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm";
+                tabRemainingBtn.className = "py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:bg-white/60";
+                panelHistory.classList.remove('hidden');
+                panelRemaining.classList.add('hidden');
+            } else {
+                tabRemainingBtn.className = "py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm";
+                tabHistoryBtn.className = "py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:bg-white/60";
+                panelRemaining.classList.remove('hidden');
+                panelHistory.classList.add('hidden');
+            }
+        }
+
+        function toggleStageFullscreen() {
+            const stageCard = document.getElementById('stageCard');
+            if (!document.fullscreenElement) {
+                stageCard.requestFullscreen().catch(() => {
+                    showToast("您的瀏覽器目前不支援全螢幕投影模式", "warning");
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function toggleSpoilerMode() {
+            appState.spoilerHidden = !appState.spoilerHidden;
+            saveState();
+            updateSpoilerUI();
+            renderRemainingList();
+        }
+
+        function updateSpoilerUI() {
+            document.getElementById('spoilerIcon').textContent = appState.spoilerHidden ? '🙈' : '👁️';
+            document.getElementById('spoilerText').textContent = appState.spoilerHidden ? '顯示題目內容' : '隱藏題目內容（防劇透）';
+        }
+
+        function quickAddQuestion() {
+            const input = document.getElementById('quickAddInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const activeCat = getActiveCategory();
+            activeCat.originalQuestions.push(val);
+            activeCat.remainingQuestions.push(val);
+            input.value = '';
+            saveState();
+            renderAll();
+            showToast(`已新增 1 題至「${activeCat.name}」！`, "success");
+        }
+
+        function removeSingleRemaining(index) {
+            const activeCat = getActiveCategory();
+            const removed = activeCat.remainingQuestions.splice(index, 1)[0];
+            const origIdx = activeCat.originalQuestions.indexOf(removed);
+            if (origIdx > -1) {
+                activeCat.originalQuestions.splice(origIdx, 1);
+            }
+            saveState();
+            renderAll();
+            showToast("已從本分類移除該道題目", "info");
+        }
+
+        // ==========================================
+        // 多分類題庫管理與批量匯入 Modal 控制
+        // ==========================================
+        function openManageModal(targetIndex = appState.activeCategoryIndex) {
+            // 填入 3 個分類的目前名稱
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`catNameInput${i}`).value = appState.categories[i].name;
+            }
+            selectModalTargetCategory(targetIndex);
+
+            const modal = document.getElementById('manageModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeManageModal() {
+            const modal = document.getElementById('manageModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectModalTargetCategory(catIdx) {
+            modalTargetCatIndex = catIdx;
+            const targetCat = appState.categories[catIdx];
+
+            // 更新 Modal 內的分類選擇按鈕樣式
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`modalCatTab${i}`);
+                const liveName = document.getElementById(`catNameInput${i}`).value.trim() || appState.categories[i].name;
+                btn.textContent = `${CATEGORY_THEMES[i].icon} ${liveName}`;
+
+                if (i === catIdx) {
+                    btn.className = `px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-sm`;
+                } else {
+                    btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-800`;
+                }
+            }
+
+            document.getElementById('textareaTargetLabel').textContent = `正在編輯「${targetCat.name}」的題目清單（每行一題）：`;
+            document.getElementById('questionsTextarea').value = targetCat.originalQuestions.join('\n');
+            updateTextareaLineCount();
+        }
+
+        function saveCategoryNamesOnly() {
+            for (let i = 0; i < 3; i++) {
+                const val = document.getElementById(`catNameInput${i}`).value.trim();
+                if (val) {
+                    appState.categories[i].name = val;
+                }
+            }
+            saveState();
+            renderAll();
+            selectModalTargetCategory(modalTargetCatIndex);
+            showToast("已更新 3 個分類的名稱！", "success");
+        }
+
+        function clearTextareaForPaste() {
+            const textarea = document.getElementById('questionsTextarea');
+            textarea.value = '';
+            textarea.focus();
+            updateTextareaLineCount();
+            showToast("已清空輸入框，請直接貼上您的題目", "info");
+        }
+
+        function loadCurrentCatRemainingToTextarea() {
+            const targetCat = appState.categories[modalTargetCatIndex];
+            document.getElementById('questionsTextarea').value = targetCat.remainingQuestions.join('\n');
+            updateTextareaLineCount();
+            showToast(`已載入「${targetCat.name}」目前的剩餘題庫`, "info");
+        }
+
+        function updateTextareaLineCount() {
+            const lines = parseQuestionsFromText(document.getElementById('questionsTextarea').value);
+            document.getElementById('textareaLineCount').textContent = `目前共 ${lines.length} 題`;
+        }
+
+        function parseQuestionsFromText(rawText) {
+            return rawText
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('questionsTextarea').value = e.target.result;
+                updateTextareaLineCount();
+                showToast(`已讀取檔案「${file.name}」，請點擊下方按鈕確認匯入`, "success");
+                event.target.value = '';
+            };
+            reader.onerror = function() {
+                showToast("讀取檔案失敗，請確認檔案為 UTF-8 純文字檔 (.txt 或 .csv)", "error");
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function applyModalImport() {
+            // 1. 先同步儲存 3 個分類的新名稱
+            for (let i = 0; i < 3; i++) {
+                const val = document.getElementById(`catNameInput${i}`).value.trim();
+                if (val) {
+                    appState.categories[i].name = val;
+                }
+            }
+
+            // 2. 解析目標分類的題目清單
+            const parsedQuestions = parseQuestionsFromText(document.getElementById('questionsTextarea').value);
+            if (parsedQuestions.length === 0) {
+                showToast("題目清單不可為空！請至少輸入 1 道題目", "error");
+                return;
+            }
+
+            const targetCat = appState.categories[modalTargetCatIndex];
+            const importMode = document.querySelector('input[name="importMode"]:checked').value;
+
+            if (importMode === 'append') {
+                // 追加模式：保留現有進度，將新題目加入原始與剩餘題庫
+                targetCat.originalQuestions.push(...parsedQuestions);
+                targetCat.remainingQuestions.push(...parsedQuestions);
+                showToast(`已將 ${parsedQuestions.length} 道新題目追加至「${targetCat.name}」！`, "success");
+            } else {
+                // 覆蓋模式：重置該分類為全新題庫
+                targetCat.originalQuestions = [...parsedQuestions];
+                targetCat.remainingQuestions = [...parsedQuestions];
+                targetCat.drawnHistory = [];
+                targetCat.currentQuestion = null;
+                showToast(`已成功為「${targetCat.name}」匯入共 ${parsedQuestions.length} 道題目！`, "success");
+            }
+
+            // 自動切換主畫面到剛匯入的分類方便檢視
+            appState.activeCategoryIndex = modalTargetCatIndex;
+            saveState();
+            renderAll();
+            closeManageModal();
+        }
+
+        // ==========================================
+        // 重置確認 Modal (單一分類 / 全部分類)
+        // ==========================================
+        function openResetModal(scope) {
+            pendingResetScope = scope;
+            const titleEl = document.getElementById('resetModalTitle');
+            const descEl = document.getElementById('resetModalDesc');
+
+            if (scope === 'all') {
+                titleEl.textContent = "確定要重置「全部 3 個分類」嗎？";
+                descEl.textContent = "這將會清空所有 3 個分類的已抽出紀錄，並把全部題目放回各自的剩餘題庫中，讓所有分類重新開始抽籤。";
+            } else {
+                const activeCat = getActiveCategory();
+                titleEl.textContent = `確定要重置「${activeCat.name}」嗎？`;
+                descEl.textContent = `這將會清空「${activeCat.name}」的已抽出紀錄，並將原本的 ${activeCat.originalQuestions.length} 道題目全部放回本分類題庫中（不影響其他兩個分類）。`;
+            }
+
+            const modal = document.getElementById('resetConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAction() {
+            if (pendingResetScope === 'all') {
+                appState.categories.forEach(cat => {
+                    cat.remainingQuestions = [...cat.originalQuestions];
+                    cat.drawnHistory = [];
+                    cat.currentQuestion = null;
+                });
+                showToast("已還原全部 3 個分類的所有題目！", "success");
+            } else {
+                const activeCat = getActiveCategory();
+                activeCat.remainingQuestions = [...activeCat.originalQuestions];
+                activeCat.drawnHistory = [];
+                activeCat.currentQuestion = null;
+                showToast(`已還原「${activeCat.name}」的全部 ${activeCat.originalQuestions.length} 道題目！`, "success");
+            }
+
+            saveState();
+            renderAll();
+            closeResetModal();
+        }
+
+        // ==========================================
+        // 匯出紀錄與複製功能
+        // ==========================================
+        function exportHistory(scope, format) {
+            let rows = [];
+            let filenamePrefix = "";
+
+            if (scope === 'current') {
+                const activeCat = getActiveCategory();
+                if (activeCat.drawnHistory.length === 0) {
+                    showToast(`「${activeCat.name}」目前沒有已抽出紀錄可匯出！`, "warning");
+                    return;
+                }
+                filenamePrefix = `${activeCat.name}_抽題紀錄`;
+                activeCat.drawnHistory.forEach(item => {
+                    rows.push({
+                        category: activeCat.name,
+                        order: item.order,
+                        timestamp: item.timestamp,
+                        text: item.text
+                    });
+                });
+            } else {
+                appState.categories.forEach(cat => {
+                    cat.drawnHistory.forEach(item => {
+                        rows.push({
+                            category: cat.name,
+                            order: item.order,
+                            timestamp: item.timestamp,
+                            text: item.text
+                        });
+                    });
+                });
+                if (rows.length === 0) {
+                    showToast("目前 3 個分類都還沒有任何已抽出紀錄！", "warning");
+                    return;
+                }
+                filenamePrefix = `全部分類_完整抽題紀錄`;
+            }
+
+            // 加入 BOM (\uFEFF) 確保 Excel 開啟繁體中文不會亂碼
+            let content = "\uFEFF題庫分類,本類抽出順序,抽出時間,題目內容\n";
+            rows.forEach(r => {
+                const safeCat = `"${r.category.replace(/"/g, '""')}"`;
+                const safeText = `"${r.text.replace(/"/g, '""')}"`;
+                content += `${safeCat},${r.order},${r.timestamp},${safeText}\n`;
+            });
+
+            const filename = `${filenamePrefix}_${new Date().toISOString().slice(0, 10)}.csv`;
+            const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`已成功下載「${filename}」`, "success");
+        }
+
+        function copyCurrentQuestion() {
+            const activeCat = getActiveCategory();
+            if (!activeCat.currentQuestion) return;
+            copyText(activeCat.currentQuestion.text);
+        }
+
+        function copyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("已複製題目到剪貼簿！", "success");
+            } catch (err) {
+                showToast("複製失敗，請手動選取文字複製", "error");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // Toast 提示與安全跳脫字元工具
+        // ==========================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: "bg-slate-900 text-white border-l-4 border-emerald-400",
+                error: "bg-rose-900 text-white border-l-4 border-rose-400",
+                warning: "bg-amber-900 text-white border-l-4 border-amber-400",
+                info: "bg-slate-800 text-white border-l-4 border-indigo-400"
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 animate-pop-in pointer-events-auto max-w-xs sm:max-w-sm`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function escapeForJs(str) {
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n');
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
