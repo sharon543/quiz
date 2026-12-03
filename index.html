@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>多分類線上題目抽選器 | 5大分類・即時同步系統</title>
+    <title>多分類線上題目抽選器 | 6大分類・即時同步系統</title>
     <!-- 引入 Tailwind CSS CDN，無需編譯即可直接部署於 GitHub Pages -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts Noto Sans TC 與 Inter -->
@@ -56,6 +56,9 @@
         #stageCard:fullscreen #questionText {
             font-size: clamp(2.25rem, 5vw, 4.75rem);
             line-height: 1.35;
+        }
+        .mirror-font-96 {
+            font-size: 96px;
         }
     </style>
 </head>
@@ -112,20 +115,20 @@
     <!-- 主要內容區域 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
-        <!-- 頂部：5 大分類切換分頁 -->
-        <section aria-label="題庫分類選擇">
+        <!-- 頂部：6 大分類切換分頁 -->
+        <section aria-label="題庫與工具分類選擇">
             <div class="flex items-center justify-between mb-2.5 px-1">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                    選擇要抽選或檢視的分類（點擊切換）
+                    選擇要抽選、檢視或使用的分類（點擊切換）
                 </span>
                 <span id="globalOverviewText" class="text-xs font-semibold text-slate-500">
                     抽題庫總進度：已抽 0 / 261 題
                 </span>
             </div>
 
-            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <!-- 由 JavaScript 動態渲染 5 張分類切換卡片 -->
+            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+                <!-- 由 JavaScript 動態渲染 6 張分類切換卡片 -->
             </div>
         </section>
 
@@ -151,7 +154,7 @@
                     </div>
                 </div>
 
-                <!-- 抽籤 / 檢視主顯示舞台卡片 -->
+                <!-- 抽籤 / 檢視 / 獨立互動工具主顯示舞台卡片 -->
                 <div id="stageCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden flex flex-col transition-all">
                     <div id="stageHeaderBar" class="bg-slate-900 text-white px-5 sm:px-6 py-3.5 flex items-center justify-between gap-2 transition-colors duration-300">
                         <div class="flex items-center gap-2.5 min-w-0">
@@ -171,8 +174,8 @@
                         </div>
                     </div>
 
-                    <!-- 核心顯示區 -->
-                    <div class="p-3 sm:p-8 min-h-[260px] sm:min-h-[310px] flex-1 flex flex-col items-center justify-center text-center relative bg-gradient-to-b from-white to-slate-50/70">
+                    <!-- 核心顯示區：一般抽題 / 唯讀連動檢視 -->
+                    <div id="quizStageBody" class="p-3 sm:p-8 min-h-[260px] sm:min-h-[310px] flex-1 flex flex-col items-center justify-center text-center relative bg-gradient-to-b from-white to-slate-50/70">
 
                         <!-- 初始引導畫面 -->
                         <div id="emptyStageState" class="max-w-md mx-auto">
@@ -202,6 +205,40 @@
                         </div>
                     </div>
 
+                    <!-- 獨立互動工具區：分類六 1A2B座位分配器 -->
+                    <div id="seatToolStageBody" class="hidden p-5 sm:p-7 min-h-[340px] flex-1 flex flex-col justify-between gap-5 bg-gradient-to-b from-white to-cyan-50/40">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="seatNamesInput" class="text-sm font-extrabold text-slate-800">
+                                    輸入玩家姓名（2～6 人，每行或以逗號、頓號分隔）
+                                </label>
+                                <span id="seatCodePreviewBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-cyan-100 text-cyan-800">
+                                    偵測 0 人・可用代號：無
+                                </span>
+                            </div>
+                            <textarea id="seatNamesInput" rows="4" oninput="updateSeatCodePreview()" placeholder="例如：&#10;小明&#10;小華&#10;小美&#10;阿豪&#10;阿琪&#10;（輸入5人就只配 ABCDE，輸入6人配 ABCDEF）" class="w-full p-3.5 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm leading-relaxed bg-white"></textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                                <span>超過 6 位會自動取前 6 位；至少需輸入 2 位才能分配。</span>
+                                <button type="button" onclick="clearSeatNamesInput()" class="text-rose-600 hover:text-rose-700 font-bold underline">
+                                    清空名單
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 分配結果顯示區 -->
+                        <div id="seatAssignmentResultBox" class="rounded-2xl border border-cyan-200/90 bg-white p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-700">座位分配結果</span>
+                                <span id="seatAssignedCountText" class="text-xs font-bold text-slate-500">尚未分配</span>
+                            </div>
+                            <div id="seatAssignmentGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <div class="col-span-2 sm:col-span-3 py-6 text-center text-sm text-slate-400">
+                                    輸入姓名後點擊下方「開始亂數分配座位」
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 舞台底部輔助操作列 -->
                     <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
@@ -209,7 +246,7 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                                 </svg>
-                                <span>複製當前題目</span>
+                                <span id="copyBtnLabel">複製當前題目</span>
                             </button>
 
                             <button id="editCategoryBtn" onclick="openManageModal(appState.activeCategoryIndex)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm">
@@ -217,7 +254,7 @@
                             </button>
                         </div>
 
-                        <button id="resetCategoryBtn" onclick="openResetModal('current')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200/70 hover:bg-rose-100 transition flex items-center gap-1.5">
+                        <button id="resetCategoryBtn" onclick="handleStageSecondaryReset()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200/70 hover:bg-rose-100 transition flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                             </svg>
@@ -226,8 +263,8 @@
                     </div>
                 </div>
 
-                <!-- 巨型主抽選按鈕（分類五時轉為「僅供檢視」唯讀提示列） -->
-                <button id="drawBtn" onclick="startDraw()" class="w-full py-5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer">
+                <!-- 巨型主行動按鈕（一般抽題 / 分類五唯讀 / 分類六獨立分配） -->
+                <button id="drawBtn" onclick="handlePrimaryAction()" class="w-full py-5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer">
                     <span id="drawBtnIcon" class="text-2xl sm:text-3xl">🎲</span>
                     <span id="drawBtnText">抽選「比手畫腳-抽搭檔」</span>
                 </button>
@@ -304,7 +341,7 @@
     <!-- 頁尾說明 -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
-            <p>「比手畫腳-猜題者檢視」即時連動「比手畫腳-主持人控制」抽選結果，並透過 Firebase 跨裝置同步。</p>
+            <p>「比手畫腳-猜題者檢視」即時連動「比手畫腳-主持人控制」抽選結果；分類六為獨立 1A2B 座位分配器。</p>
             <p>GitHub Pages 單檔免後端版本</p>
         </div>
     </footer>
@@ -372,7 +409,7 @@
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-900">題庫管理與匯入</h3>
-                    <p class="text-xs text-slate-500">可自訂 4 個抽題庫名稱與題目；「比手畫腳-猜題者檢視」為唯讀連動分頁</p>
+                    <p class="text-xs text-slate-500">可自訂 4 個抽題庫名稱與題目；分類五為唯讀連動，分類六為獨立 1A2B 座位分配器</p>
                 </div>
                 <button onclick="closeManageModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -506,11 +543,13 @@
             roomId: 'sharon543-quiz-room1'
         };
 
-        const STORAGE_KEY = 'github_multi_category_question_picker_v8_db';
+        const STORAGE_KEY = 'github_multi_category_question_picker_v9_db';
         const SYNC_SETTINGS_KEY = 'github_multi_category_firebase_sync_v2';
         const DRAWABLE_CATEGORY_COUNT = 4;
         const MIRROR_VIEW_INDEX = 4; // 分類五：比手畫腳-猜題者檢視（唯讀連動分類四）
         const MIRROR_SOURCE_INDEX = 3;
+        const SEAT_TOOL_INDEX = 5;   // 分類六：1A2B座位分配器（獨立互動工具模式）
+        const SEAT_CODES = ['A', 'B', 'C', 'D', 'E', 'F'];
         const CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10);
 
         const CATEGORY_THEMES = [
@@ -519,6 +558,7 @@
                 defaultName: '比手畫腳-抽搭檔',
                 icon: '🎨',
                 roleBadge: '抽題庫 1',
+                mode: 'quiz',
                 accentBg: 'bg-indigo-600',
                 gradientBtn: 'from-indigo-600 via-violet-600 to-indigo-600',
                 softBg: 'bg-indigo-50',
@@ -534,6 +574,7 @@
                 defaultName: '超級大腦-抽題目',
                 icon: '🧠',
                 roleBadge: '抽題庫 2',
+                mode: 'quiz',
                 accentBg: 'bg-emerald-600',
                 gradientBtn: 'from-emerald-600 via-teal-600 to-emerald-600',
                 softBg: 'bg-emerald-50',
@@ -549,6 +590,7 @@
                 defaultName: '1A2B-抽題目',
                 icon: '🔢',
                 roleBadge: '抽題庫 3',
+                mode: 'quiz',
                 accentBg: 'bg-amber-600',
                 gradientBtn: 'from-amber-600 via-orange-500 to-amber-600',
                 softBg: 'bg-amber-50',
@@ -564,6 +606,7 @@
                 defaultName: '比手畫腳-主持人控制',
                 icon: '✏️',
                 roleBadge: '抽題庫 4',
+                mode: 'quiz',
                 accentBg: 'bg-rose-600',
                 gradientBtn: 'from-rose-600 via-pink-600 to-rose-600',
                 softBg: 'bg-rose-50',
@@ -579,6 +622,7 @@
                 defaultName: '比手畫腳-猜題者檢視',
                 icon: '👀',
                 roleBadge: '連動分類四・唯讀',
+                mode: 'mirror',
                 accentBg: 'bg-purple-600',
                 gradientBtn: 'from-purple-600 via-fuchsia-600 to-purple-600',
                 softBg: 'bg-purple-50',
@@ -588,6 +632,22 @@
                 progressBg: 'bg-purple-600',
                 statBorder: 'border-purple-200',
                 statText: 'text-purple-600'
+            },
+            {
+                id: 'cat_5_seat_tool',
+                defaultName: '1A2B座位分配器',
+                icon: '🪑',
+                roleBadge: '獨立工具・A~F',
+                mode: 'seat_tool',
+                accentBg: 'bg-cyan-600',
+                gradientBtn: 'from-cyan-600 via-sky-600 to-cyan-600',
+                softBg: 'bg-cyan-50',
+                softText: 'text-cyan-700',
+                borderActive: 'border-cyan-500 ring-2 ring-cyan-500/20',
+                badgeBg: 'bg-cyan-600',
+                progressBg: 'bg-cyan-600',
+                statBorder: 'border-cyan-200',
+                statText: 'text-cyan-600'
             }
         ];
 
@@ -725,6 +785,19 @@
                     id: CATEGORY_THEMES[index].id,
                     name: CATEGORY_THEMES[index].defaultName,
                     isMirrorView: true,
+                    isSeatTool: false,
+                    initialQuestions: [],
+                    remainingQuestions: [],
+                    history: [],
+                    lastDrawnQuestion: null
+                };
+            }
+            if (index === SEAT_TOOL_INDEX) {
+                return {
+                    id: CATEGORY_THEMES[index].id,
+                    name: CATEGORY_THEMES[index].defaultName,
+                    isMirrorView: false,
+                    isSeatTool: true,
                     initialQuestions: [],
                     remainingQuestions: [],
                     history: [],
@@ -737,6 +810,7 @@
                 id: theme.id,
                 name: theme.defaultName,
                 isMirrorView: false,
+                isSeatTool: false,
                 initialQuestions: [...sourceList],
                 remainingQuestions: [...sourceList],
                 history: [],
@@ -748,6 +822,11 @@
             return {
                 activeCategoryIndex: 0,
                 categories: Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => createCategoryData(idx)),
+                seatTool: {
+                    rawNames: '',
+                    assignments: [],
+                    logs: []
+                },
                 soundEnabled: false,
                 spoilerHidden: false,
                 rightTab: 'history',
@@ -832,7 +911,7 @@
 
             const mergedCategories = Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => {
                 const base = createCategoryData(idx);
-                if (idx === MIRROR_VIEW_INDEX) return base;
+                if (idx >= DRAWABLE_CATEGORY_COUNT) return base;
                 const incoming = parsedCats[idx] || {};
                 const histArr = Array.isArray(incoming.history)
                     ? incoming.history
@@ -847,6 +926,7 @@
                 return {
                     ...base,
                     isMirrorView: false,
+                    isSeatTool: false,
                     name: (incoming.name && String(incoming.name).trim()) ? String(incoming.name).trim() : CATEGORY_THEMES[idx].defaultName,
                     initialQuestions: initArr,
                     remainingQuestions: remArr,
@@ -855,8 +935,16 @@
                 };
             });
 
+            const incomingSeat = rawData.seatTool && typeof rawData.seatTool === 'object' ? rawData.seatTool : null;
+            const seatToolData = {
+                rawNames: incomingSeat && typeof incomingSeat.rawNames === 'string' ? incomingSeat.rawNames : appState.seatTool.rawNames,
+                assignments: incomingSeat && Array.isArray(incomingSeat.assignments) ? incomingSeat.assignments : appState.seatTool.assignments,
+                logs: incomingSeat && Array.isArray(incomingSeat.logs) ? incomingSeat.logs : appState.seatTool.logs
+            };
+
             return {
                 categories: mergedCategories,
+                seatTool: seatToolData,
                 updatedAt: Number(rawData.updatedAt) || 0,
                 updatedBy: String(rawData.updatedBy || '')
             };
@@ -877,6 +965,7 @@
                     history: cat.history,
                     lastDrawnQuestion: cat.lastDrawnQuestion
                 })),
+                seatTool: appState.seatTool,
                 updatedAt: appState.updatedAt,
                 updatedBy: appState.updatedBy
             };
@@ -907,6 +996,7 @@
             for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
                 appState.categories[i] = normalized.categories[i];
             }
+            appState.seatTool = normalized.seatTool;
             appState.updatedAt = normalized.updatedAt;
             appState.updatedBy = normalized.updatedBy;
             saveState();
@@ -1016,6 +1106,10 @@
             return appState.activeCategoryIndex === MIRROR_VIEW_INDEX;
         }
 
+        function isSeatToolActive() {
+            return appState.activeCategoryIndex === SEAT_TOOL_INDEX;
+        }
+
         function getQuestionTextClass(forMirror = isMirrorViewActive()) {
             return forMirror
                 ? 'text-[24vw] md:text-[180px] font-extrabold text-slate-900 leading-none break-words animate-pop-in'
@@ -1046,20 +1140,27 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.categories) && parsed.categories.length === CATEGORY_THEMES.length) {
+                if (Array.isArray(parsed.categories) && parsed.categories.length >= DRAWABLE_CATEGORY_COUNT) {
+                    const def = createDefaultState();
                     appState = {
-                        ...createDefaultState(),
+                        ...def,
                         ...parsed,
-                        categories: parsed.categories.map((cat, idx) => {
+                        activeCategoryIndex: Math.min(Math.max(Number(parsed.activeCategoryIndex) || 0, 0), CATEGORY_THEMES.length - 1),
+                        seatTool: {
+                            rawNames: parsed.seatTool && typeof parsed.seatTool.rawNames === 'string' ? parsed.seatTool.rawNames : '',
+                            assignments: parsed.seatTool && Array.isArray(parsed.seatTool.assignments) ? parsed.seatTool.assignments : [],
+                            logs: parsed.seatTool && Array.isArray(parsed.seatTool.logs) ? parsed.seatTool.logs : []
+                        },
+                        categories: Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => {
                             const base = createCategoryData(idx);
-                            if (idx === MIRROR_VIEW_INDEX) {
-                                return base;
-                            }
+                            if (idx >= DRAWABLE_CATEGORY_COUNT) return base;
+                            const cat = parsed.categories[idx] || {};
                             return {
                                 ...base,
                                 ...cat,
                                 isMirrorView: false,
-                                name: (cat.name && cat.name.trim()) ? cat.name.trim() : CATEGORY_THEMES[idx].defaultName,
+                                isSeatTool: false,
+                                name: (cat.name && String(cat.name).trim()) ? String(cat.name).trim() : CATEGORY_THEMES[idx].defaultName,
                                 initialQuestions: Array.isArray(cat.initialQuestions) ? cat.initialQuestions : [],
                                 remainingQuestions: Array.isArray(cat.remainingQuestions) ? cat.remainingQuestions : [],
                                 history: Array.isArray(cat.history) ? cat.history : [],
@@ -1087,10 +1188,13 @@
             saveState();
             renderAll();
             const displayCat = getDisplayCat();
-            const dataCat = getDataCat();
             if (index === MIRROR_VIEW_INDEX) {
+                const dataCat = getDataCat();
                 showToast(`已切換至「${displayCat.name}」（同步「${dataCat.name}」最新結果）`);
+            } else if (index === SEAT_TOOL_INDEX) {
+                showToast(`已切換至「${displayCat.name}」（獨立互動工具模式）`);
             } else {
+                const dataCat = getDataCat();
                 showToast(`已切換至「${displayCat.name}」（剩餘 ${dataCat.remainingQuestions.length} 題）`);
             }
         }
@@ -1111,11 +1215,7 @@
                 const theme = getTheme(idx);
                 const isActive = idx === appState.activeCategoryIndex;
                 const isMirror = idx === MIRROR_VIEW_INDEX;
-                const sourceCat = isMirror ? appState.categories[MIRROR_SOURCE_INDEX] : cat;
-
-                const total = sourceCat.initialQuestions.length;
-                const remaining = sourceCat.remainingQuestions.length;
-                const drawn = sourceCat.history.length;
+                const isSeat = idx === SEAT_TOOL_INDEX;
 
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -1126,9 +1226,24 @@
                         : 'border-slate-200/90 hover:border-slate-300 opacity-85 hover:opacity-100 shadow-sm'
                 }`;
 
-                const statusBadgeHtml = isMirror
-                    ? `<span class="px-2 py-0.5 rounded-full font-extrabold bg-purple-50 text-purple-700">僅供檢視</span>`
-                    : `<span class="px-2 py-0.5 rounded-full font-extrabold ${remaining > 0 ? `${theme.softBg} ${theme.softText}` : 'bg-slate-100 text-slate-400'}">剩餘 ${remaining} 題</span>`;
+                let leftMetaHtml = '';
+                let rightBadgeHtml = '';
+
+                if (isMirror) {
+                    const sourceCat = appState.categories[MIRROR_SOURCE_INDEX];
+                    leftMetaHtml = `已抽 <strong class="text-slate-700">${sourceCat.history.length}</strong> / ${sourceCat.initialQuestions.length}`;
+                    rightBadgeHtml = `<span class="px-2 py-0.5 rounded-full font-extrabold bg-purple-50 text-purple-700">僅供檢視</span>`;
+                } else if (isSeat) {
+                    const count = appState.seatTool.assignments.length;
+                    leftMetaHtml = `已配 <strong class="text-slate-700">${count}</strong> 人`;
+                    rightBadgeHtml = `<span class="px-2 py-0.5 rounded-full font-extrabold bg-cyan-50 text-cyan-700">互動工具</span>`;
+                } else {
+                    const total = cat.initialQuestions.length;
+                    const remaining = cat.remainingQuestions.length;
+                    const drawn = cat.history.length;
+                    leftMetaHtml = `已抽 <strong class="text-slate-700">${drawn}</strong> / ${total}`;
+                    rightBadgeHtml = `<span class="px-2 py-0.5 rounded-full font-extrabold ${remaining > 0 ? `${theme.softBg} ${theme.softText}` : 'bg-slate-100 text-slate-400'}">剩餘 ${remaining} 題</span>`;
+                }
 
                 card.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -1145,8 +1260,8 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
-                        <span class="text-slate-500">已抽 <strong class="text-slate-700">${drawn}</strong> / ${total}</span>
-                        ${statusBadgeHtml}
+                        <span class="text-slate-500">${leftMetaHtml}</span>
+                        ${rightBadgeHtml}
                     </div>
                 `;
 
@@ -1168,11 +1283,188 @@
             switchRightTab(appState.rightTab, false);
         }
 
+        function parseSeatNames(rawText) {
+            return String(rawText || '')
+                .split(/[\r\n,，、]+/)
+                .map(s => s.trim())
+                .filter(Boolean)
+                .slice(0, SEAT_CODES.length);
+        }
+
+        function shuffleArray(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function updateSeatCodePreview() {
+            const inputEl = document.getElementById('seatNamesInput');
+            if (!inputEl) return;
+            appState.seatTool.rawNames = inputEl.value;
+            saveState();
+
+            const names = parseSeatNames(inputEl.value);
+            const badge = document.getElementById('seatCodePreviewBadge');
+            if (names.length === 0) {
+                badge.textContent = '偵測 0 人・可用代號：無';
+            } else {
+                const codesText = SEAT_CODES.slice(0, names.length).join('、');
+                badge.textContent = `偵測 ${names.length} 人・配發代號：${codesText}`;
+            }
+        }
+
+        function clearSeatNamesInput() {
+            appState.seatTool.rawNames = '';
+            appState.seatTool.assignments = [];
+            const inputEl = document.getElementById('seatNamesInput');
+            if (inputEl) inputEl.value = '';
+            saveState();
+            pushSharedStateToCloud();
+            renderCategoryTabs();
+            renderActiveCategoryWorkspace();
+            renderHistoryList();
+            showToast('已清空座位分配名單與結果');
+        }
+
+        function assignSeatsAction() {
+            const inputEl = document.getElementById('seatNamesInput');
+            const raw = inputEl ? inputEl.value : appState.seatTool.rawNames;
+            appState.seatTool.rawNames = raw;
+
+            const names = parseSeatNames(raw);
+            if (names.length < 2) {
+                showToast('請至少輸入 2 位姓名（最多 6 位）', 'warn');
+                return;
+            }
+
+            const codes = shuffleArray(SEAT_CODES.slice(0, names.length));
+            const assignments = names.map((name, idx) => ({
+                name,
+                code: codes[idx]
+            }));
+
+            appState.seatTool.assignments = assignments;
+            const nowStr = new Date().toLocaleTimeString('zh-TW', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            appState.seatTool.logs.unshift({
+                time: nowStr,
+                count: assignments.length,
+                summary: assignments.map(item => `${item.code}：${item.name}`).join(' / '),
+                items: assignments
+            });
+
+            saveState();
+            pushSharedStateToCloud();
+            playWinSound();
+            renderCategoryTabs();
+            renderActiveCategoryWorkspace();
+            renderHistoryList();
+            showToast(`已完成 ${assignments.length} 位玩家（${SEAT_CODES.slice(0, assignments.length).join('～')}）亂數座位分配！`);
+        }
+
+        function renderSeatToolWorkspace(displayCat, theme) {
+            const quizBody = document.getElementById('quizStageBody');
+            const seatBody = document.getElementById('seatToolStageBody');
+            quizBody.classList.add('hidden');
+            seatBody.classList.remove('hidden');
+
+            document.getElementById('totalStatLabel').textContent = '輸入人數';
+            document.getElementById('remainingStatLabel').textContent = '配發代號數';
+            document.getElementById('drawnStatLabel').textContent = '分配次數';
+
+            const parsedNames = parseSeatNames(appState.seatTool.rawNames);
+            const assignedList = appState.seatTool.assignments || [];
+
+            document.getElementById('totalCountDisplay').textContent = parsedNames.length;
+            document.getElementById('remainingCountDisplay').textContent = assignedList.length;
+            document.getElementById('drawnCountDisplay').textContent = appState.seatTool.logs.length;
+
+            const statCard = document.getElementById('remainingStatCard');
+            const statLabel = document.getElementById('remainingStatLabel');
+            const remDisplay = document.getElementById('remainingCountDisplay');
+            statCard.className = `bg-white rounded-2xl p-3.5 sm:p-4 border-2 ${theme.statBorder} shadow-sm text-center transition-colors`;
+            statLabel.className = `text-xs font-bold ${theme.statText} mb-1`;
+            remDisplay.className = `text-2xl sm:text-3xl font-black ${theme.statText}`;
+
+            const badge = document.getElementById('stageCategoryBadge');
+            badge.textContent = displayCat.name;
+            badge.className = `px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${theme.badgeBg} text-white shrink-0`;
+
+            document.getElementById('stageStatusText').textContent = '獨立互動工具・5人配ABCDE／6人配ABCDEF';
+            document.getElementById('currentDrawBadge').classList.add('hidden');
+
+            const inputEl = document.getElementById('seatNamesInput');
+            if (inputEl && inputEl.value !== appState.seatTool.rawNames) {
+                inputEl.value = appState.seatTool.rawNames;
+            }
+            updateSeatCodePreview();
+
+            const grid = document.getElementById('seatAssignmentGrid');
+            const countText = document.getElementById('seatAssignedCountText');
+            const copyBtn = document.getElementById('copyCurrentBtn');
+            const copyBtnLabel = document.getElementById('copyBtnLabel');
+            const editBtn = document.getElementById('editCategoryBtn');
+            const resetBtnText = document.getElementById('resetCategoryBtnText');
+
+            editBtn.classList.add('hidden');
+            resetBtnText.textContent = '清空分配結果';
+            copyBtnLabel.textContent = '複製分配結果';
+            copyBtn.disabled = assignedList.length === 0;
+
+            if (assignedList.length === 0) {
+                countText.textContent = '尚未分配';
+                grid.innerHTML = `
+                    <div class="col-span-2 sm:col-span-3 py-6 text-center text-sm text-slate-400">
+                        輸入姓名後點擊下方「開始亂數分配座位」
+                    </div>
+                `;
+            } else {
+                countText.textContent = `共 ${assignedList.length} 位（${SEAT_CODES.slice(0, assignedList.length).join('、')}）`;
+                grid.innerHTML = assignedList.map(item => `
+                    <div class="p-3 rounded-2xl border border-cyan-200 bg-cyan-50/70 flex items-center justify-between gap-2 animate-pop-in">
+                        <span class="font-extrabold text-slate-800 truncate">${escapeHtml(item.name)}</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-cyan-600 text-white font-black text-base shrink-0">${escapeHtml(item.code)}</span>
+                    </div>
+                `).join('');
+            }
+
+            const drawBtn = document.getElementById('drawBtn');
+            const drawBtnIcon = document.getElementById('drawBtnIcon');
+            const drawBtnText = document.getElementById('drawBtnText');
+            drawBtn.disabled = false;
+            drawBtn.className = `w-full py-5 px-8 rounded-2xl bg-gradient-to-r ${theme.gradientBtn} hover:opacity-95 active:scale-[0.99] text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer`;
+            drawBtnIcon.textContent = '🔀';
+            drawBtnText.textContent = assignedList.length > 0 ? '重新亂數分配座位' : '開始亂數分配座位';
+
+            document.getElementById('progressLabelText').textContent = '本工具代號上限（最多 6 個座位代號 A～F）';
+            const pct = Math.round((assignedList.length / SEAT_CODES.length) * 100);
+            document.getElementById('progressPercentText').textContent = `${pct}% (${assignedList.length} / ${SEAT_CODES.length})`;
+            const bar = document.getElementById('progressBarFill');
+            bar.className = `${theme.progressBg} h-full rounded-full transition-all duration-500`;
+            bar.style.width = `${pct}%`;
+        }
+
         function renderActiveCategoryWorkspace() {
             const displayCat = getDisplayCat();
+            const theme = getTheme(appState.activeCategoryIndex);
+
+            if (isSeatToolActive()) {
+                renderSeatToolWorkspace(displayCat, theme);
+                return;
+            }
+
+            document.getElementById('quizStageBody').classList.remove('hidden');
+            document.getElementById('seatToolStageBody').classList.add('hidden');
+            document.getElementById('copyBtnLabel').textContent = '複製當前題目';
+
             const dataCat = getDataCat();
             const isMirror = isMirrorViewActive();
-            const theme = getTheme(appState.activeCategoryIndex);
 
             const total = dataCat.initialQuestions.length;
             const remaining = dataCat.remainingQuestions.length;
@@ -1292,8 +1584,30 @@
             bar.style.width = `${percent}%`;
         }
 
+        function handlePrimaryAction() {
+            if (isSeatToolActive()) {
+                assignSeatsAction();
+                return;
+            }
+            startDraw();
+        }
+
+        function handleStageSecondaryReset() {
+            if (isSeatToolActive()) {
+                appState.seatTool.assignments = [];
+                saveState();
+                pushSharedStateToCloud();
+                renderCategoryTabs();
+                renderActiveCategoryWorkspace();
+                renderHistoryList();
+                showToast('已清除目前的座位分配結果');
+                return;
+            }
+            openResetModal('current');
+        }
+
         function startDraw() {
-            if (isMirrorViewActive()) return;
+            if (isMirrorViewActive() || isSeatToolActive()) return;
             const cat = getDataCat();
             if (isDrawing || cat.remainingQuestions.length === 0) return;
 
@@ -1374,9 +1688,38 @@
         }
 
         function renderHistoryList() {
+            const container = document.getElementById('historyListContainer');
+
+            if (isSeatToolActive()) {
+                document.getElementById('tabHistoryLabel').textContent = '座位分配紀錄';
+                document.getElementById('tabRemainingLabel').textContent = '代號規則說明';
+                document.getElementById('tabHistoryBadge').textContent = appState.seatTool.logs.length;
+                document.getElementById('tabRemainingBadge').textContent = 'A~F';
+
+                if (appState.seatTool.logs.length === 0) {
+                    container.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-10 px-4">
+                            <span class="text-4xl mb-2">🪑</span>
+                            <p class="text-sm font-semibold text-slate-500">尚未進行任何座位分配</p>
+                            <p class="text-xs mt-1">輸入 2～6 位姓名並點擊分配後，歷程會記錄在這裡</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = appState.seatTool.logs.map((log, idx) => `
+                        <div class="p-3.5 rounded-2xl border ${idx === 0 ? 'bg-cyan-50/70 border-cyan-200 shadow-sm' : 'bg-slate-50/70 border-slate-200/70'} space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-extrabold text-cyan-800">#${appState.seatTool.logs.length - idx}（${log.count} 人）</span>
+                                <span class="text-slate-400">${escapeHtml(log.time)}</span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-800 break-words leading-snug">${escapeHtml(log.summary)}</p>
+                        </div>
+                    `).join('');
+                }
+                return;
+            }
+
             const dataCat = getDataCat();
             const isMirror = isMirrorViewActive();
-            const container = document.getElementById('historyListContainer');
 
             document.getElementById('tabHistoryLabel').textContent = isMirror ? '分類四已抽出紀錄' : '本類已抽出紀錄';
             document.getElementById('tabRemainingLabel').textContent = isMirror ? '分類四剩餘題庫' : '本類剩餘題庫';
@@ -1413,9 +1756,24 @@
         }
 
         function renderRemainingList() {
+            const container = document.getElementById('remainingListContainer');
+
+            if (isSeatToolActive()) {
+                document.getElementById('quickAddBar').classList.add('hidden');
+                document.getElementById('bulkManageLink').classList.add('hidden');
+                container.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+                        <p class="font-extrabold text-cyan-900">1A2B 座位分配器規則</p>
+                        <p>1. 輸入 <strong>6 位</strong> 姓名時，系統自動將 <strong>A、B、C、D、E、F</strong> 亂數配給這 6 人。</p>
+                        <p>2. 只輸入 <strong>5 位</strong> 姓名時，系統自動只配發 <strong>A、B、C、D、E</strong>。</p>
+                        <p>3. 支援換行、逗號（，或 ,）或頓號（、）分隔多個姓名。</p>
+                    </div>
+                `;
+                return;
+            }
+
             const dataCat = getDataCat();
             const isMirror = isMirrorViewActive();
-            const container = document.getElementById('remainingListContainer');
 
             document.getElementById('tabRemainingBadge').textContent = dataCat.remainingQuestions.length;
             document.getElementById('quickAddBar').classList.toggle('hidden', isMirror);
@@ -1454,7 +1812,7 @@
         }
 
         function quickAddQuestion() {
-            if (isMirrorViewActive()) return;
+            if (isMirrorViewActive() || isSeatToolActive()) return;
             const input = document.getElementById('quickAddInput');
             const val = input.value.trim();
             if (!val) return;
@@ -1472,7 +1830,7 @@
         }
 
         function removeSingleRemaining(index) {
-            if (isMirrorViewActive()) return;
+            if (isMirrorViewActive() || isSeatToolActive()) return;
             const cat = getDataCat();
             const removed = cat.remainingQuestions[index];
             cat.remainingQuestions.splice(index, 1);
@@ -1728,6 +2086,18 @@
         }
 
         function copyCurrentQuestion() {
+            if (isSeatToolActive()) {
+                const list = appState.seatTool.assignments || [];
+                if (list.length === 0) return;
+                const text = list.map(item => `${item.code}：${item.name}`).join('\n');
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('已複製座位分配結果至剪貼簿');
+                }).catch(() => {
+                    showToast('複製失敗，請手動選取複製', 'warn');
+                });
+                return;
+            }
+
             const cat = getDataCat();
             if (!cat.lastDrawnQuestion) return;
             navigator.clipboard.writeText(cat.lastDrawnQuestion).then(() => {
