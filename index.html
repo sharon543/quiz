@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>多分類線上題目抽選器 | 5大分類・不重複抽籤系統</title>
+    <title>多分類線上題目抽選器 | 5大分類・即時同步系統</title>
     <!-- 引入 Tailwind CSS CDN，無需編譯即可直接部署於 GitHub Pages -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts Noto Sans TC 與 Inter -->
@@ -64,22 +64,28 @@
     <!-- 頂部導覽列 -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md transition-colors duration-300 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">多分類線上題目抽選器</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">4 大抽題庫 + 比手畫腳即時檢視・自動進度保存</p>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight truncate">多分類線上題目抽選器</h1>
+                    <p id="syncStatusSubtext" class="text-xs text-slate-500 hidden sm:block truncate">Firebase 即時同步已啟用</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <!-- 跨裝置同步房間設定按鈕 -->
+                <button id="syncRoomBtn" onclick="openSyncModal()" class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold" title="設定 A/B 設備即時同步房間">
+                    <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span class="hidden md:inline" id="syncBtnLabel">同步房間</span>
+                </button>
+
                 <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="切換抽籤音效">
                     <span id="soundIcon">🔇</span>
-                    <span class="hidden md:inline" id="soundLabel">音效已靜音</span>
+                    <span class="hidden xl:inline" id="soundLabel">音效已靜音</span>
                 </button>
 
                 <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部題庫抽題進度">
@@ -89,12 +95,12 @@
                     <span class="hidden sm:inline">重置全部分類</span>
                 </button>
 
-                <button onclick="openManageModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                <button onclick="openManageModal()" class="px-3 sm:px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                    <span>題庫管理 / 匯入</span>
+                    <span>題庫管理</span>
                 </button>
             </div>
         </div>
@@ -298,10 +304,67 @@
     <!-- 頁尾說明 -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
-            <p>題庫與抽題紀錄自動儲存於瀏覽器本機空間（LocalStorage）；「比手畫腳-猜題者檢視」即時連動「比手畫腳-主持人控制」抽選結果。</p>
+            <p>「比手畫腳-猜題者檢視」即時連動「比手畫腳-主持人控制」抽選結果，並透過 Firebase 跨裝置同步。</p>
             <p>GitHub Pages 單檔免後端版本</p>
         </div>
     </footer>
+
+    <!-- 彈窗 0：Firebase 跨裝置即時同步設定 Modal -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-pop-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">A/B 設備 Firebase 即時同步設定</h3>
+                    <p class="text-xs text-slate-500">A 設備抽「比手畫腳-主持人控制」，B 設備在「比手畫腳-猜題者檢視」即時觀看</p>
+                </div>
+                <button onclick="closeSyncModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">同步房間代碼（A、B 設備需輸入相同代碼）</label>
+                    <input type="text" id="syncRoomInput" placeholder="例如：sharon543-quiz-room1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-extrabold text-slate-700">Firebase Database URL</label>
+                        <span class="text-[11px] text-slate-400">已預設填入你的專案網址</span>
+                    </div>
+                    <input type="url" id="syncDbUrlInput" placeholder="https://quiz-cac4f-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Firebase API Key（選填）</label>
+                    <input type="text" id="syncApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 text-xs text-indigo-900 space-y-1">
+                    <p class="font-bold">使用方式：</p>
+                    <p>1. A、B 兩台裝置使用相同的「同步房間代碼」即可即時同步。</p>
+                    <p>2. 若不同場次想分開，可更改房間代碼（例如 `room2`）。</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+                <button onclick="disableCloudSync()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+                    停用雲端同步（改本機）
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeSyncModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                        取消
+                    </button>
+                    <button onclick="saveSyncSettings()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition">
+                        儲存並連線
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 彈窗 1：題庫管理、重新命名與批量匯入 Modal -->
     <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -435,12 +498,20 @@
         </div>
     </div>
 
-    <!-- JavaScript 核心邏輯 -->
+    <!-- JavaScript 核心邏輯 + Firebase 即時同步 -->
     <script>
-        const STORAGE_KEY = 'github_multi_category_question_picker_v5_titles';
+        const FIREBASE_CONFIG = {
+            apiKey: '',
+            databaseURL: 'https://quiz-cac4f-default-rtdb.asia-southeast1.firebasedatabase.app',
+            roomId: 'sharon543-quiz-room1'
+        };
+
+        const STORAGE_KEY = 'github_multi_category_question_picker_v7_db';
+        const SYNC_SETTINGS_KEY = 'github_multi_category_firebase_sync_v2';
         const DRAWABLE_CATEGORY_COUNT = 4;
         const MIRROR_VIEW_INDEX = 4; // 分類五：比手畫腳-猜題者檢視（唯讀連動分類四）
         const MIRROR_SOURCE_INDEX = 3;
+        const CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10);
 
         const CATEGORY_THEMES = [
             {
@@ -637,15 +708,267 @@
                 categories: Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => createCategoryData(idx)),
                 soundEnabled: false,
                 spoilerHidden: false,
-                rightTab: 'history'
+                rightTab: 'history',
+                updatedAt: 0,
+                updatedBy: ''
             };
         }
 
+        function loadSyncSettings() {
+            try {
+                const raw = localStorage.getItem(SYNC_SETTINGS_KEY);
+                const saved = raw ? JSON.parse(raw) : {};
+                return {
+                    apiKey: (saved.apiKey !== undefined ? saved.apiKey : FIREBASE_CONFIG.apiKey || '').trim(),
+                    databaseURL: (saved.databaseURL !== undefined ? saved.databaseURL : FIREBASE_CONFIG.databaseURL || '').trim().replace(/\/+$/, ''),
+                    roomId: (saved.roomId || FIREBASE_CONFIG.roomId || 'sharon543-quiz-room1').trim() || 'sharon543-quiz-room1'
+                };
+            } catch (_) {
+                return { ...FIREBASE_CONFIG };
+            }
+        }
+
+        function saveSyncSettingsToStorage(settings) {
+            try {
+                localStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify(settings));
+            } catch (_) {}
+        }
+
+        let syncSettings = loadSyncSettings();
         let appState = createDefaultState();
         let isDrawing = false;
         let audioCtx = null;
         let resetTargetMode = 'current';
         let modalTargetCatIndex = 0;
+        let sseSource = null;
+        let cloudConnected = false;
+
+        function isCloudEnabled() {
+            return Boolean(syncSettings.databaseURL);
+        }
+
+        function buildRoomUrl() {
+            const safeRoom = encodeURIComponent(syncSettings.roomId || 'default');
+            const authQuery = syncSettings.apiKey ? `?auth=${encodeURIComponent(syncSettings.apiKey)}` : '';
+            return `${syncSettings.databaseURL}/rooms/${safeRoom}.json${authQuery}`;
+        }
+
+        function buildSseUrl() {
+            const safeRoom = encodeURIComponent(syncSettings.roomId || 'default');
+            const authQuery = syncSettings.apiKey ? `&auth=${encodeURIComponent(syncSettings.apiKey)}` : '';
+            return `${syncSettings.databaseURL}/rooms/${safeRoom}.json?accept=text/event-stream${authQuery}`;
+        }
+
+        function updateSyncBadgeUI() {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncBtnLabel');
+            const sub = document.getElementById('syncStatusSubtext');
+
+            if (!isCloudEnabled()) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                label.textContent = '本機模式';
+                sub.textContent = '本機模式・點擊右上角可啟用跨裝置同步';
+            } else if (cloudConnected) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                label.textContent = `已連線 (${syncSettings.roomId})`;
+                sub.textContent = `Firebase 即時同步中・房間：${syncSettings.roomId}`;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+                label.textContent = `連線中 (${syncSettings.roomId})`;
+                sub.textContent = `正在連線 Firebase 房間：${syncSettings.roomId}`;
+            }
+        }
+
+        function normalizeIncomingPayload(rawData) {
+            if (!rawData || typeof rawData !== 'object') return null;
+            const parsedCats = Array.isArray(rawData.categories)
+                ? rawData.categories
+                : (rawData.categories && typeof rawData.categories === 'object'
+                    ? Object.values(rawData.categories)
+                    : null);
+            if (!parsedCats || parsedCats.length < DRAWABLE_CATEGORY_COUNT) return null;
+
+            const mergedCategories = Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => {
+                const base = createCategoryData(idx);
+                if (idx === MIRROR_VIEW_INDEX) return base;
+                const incoming = parsedCats[idx] || {};
+                const histArr = Array.isArray(incoming.history)
+                    ? incoming.history
+                    : (incoming.history && typeof incoming.history === 'object' ? Object.values(incoming.history) : []);
+                const remArr = Array.isArray(incoming.remainingQuestions)
+                    ? incoming.remainingQuestions
+                    : (incoming.remainingQuestions && typeof incoming.remainingQuestions === 'object' ? Object.values(incoming.remainingQuestions) : []);
+                const initArr = Array.isArray(incoming.initialQuestions)
+                    ? incoming.initialQuestions
+                    : (incoming.initialQuestions && typeof incoming.initialQuestions === 'object' ? Object.values(incoming.initialQuestions) : []);
+
+                return {
+                    ...base,
+                    isMirrorView: false,
+                    name: (incoming.name && String(incoming.name).trim()) ? String(incoming.name).trim() : CATEGORY_THEMES[idx].defaultName,
+                    initialQuestions: initArr,
+                    remainingQuestions: remArr,
+                    history: histArr,
+                    lastDrawnQuestion: incoming.lastDrawnQuestion || null
+                };
+            });
+
+            return {
+                categories: mergedCategories,
+                updatedAt: Number(rawData.updatedAt) || 0,
+                updatedBy: String(rawData.updatedBy || '')
+            };
+        }
+
+        async function pushSharedStateToCloud() {
+            if (!isCloudEnabled()) return;
+            appState.updatedAt = Date.now();
+            appState.updatedBy = CLIENT_ID;
+            saveState();
+
+            const payload = {
+                categories: appState.categories.slice(0, DRAWABLE_CATEGORY_COUNT).map(cat => ({
+                    id: cat.id,
+                    name: cat.name,
+                    initialQuestions: cat.initialQuestions,
+                    remainingQuestions: cat.remainingQuestions,
+                    history: cat.history,
+                    lastDrawnQuestion: cat.lastDrawnQuestion
+                })),
+                updatedAt: appState.updatedAt,
+                updatedBy: appState.updatedBy
+            };
+
+            try {
+                const res = await fetch(buildRoomUrl(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                cloudConnected = true;
+                updateSyncBadgeUI();
+            } catch (err) {
+                console.warn('同步至 Firebase 失敗：', err);
+                showToast('雲端同步失敗，請檢查 Firebase 資料庫規則', 'warn');
+            }
+        }
+
+        function applyCloudData(rawData) {
+            const normalized = normalizeIncomingPayload(rawData);
+            if (!normalized) return;
+            if (normalized.updatedBy === CLIENT_ID) return;
+            if (normalized.updatedAt && appState.updatedAt && normalized.updatedAt < appState.updatedAt) return;
+
+            for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
+                appState.categories[i] = normalized.categories[i];
+            }
+            appState.updatedAt = normalized.updatedAt;
+            appState.updatedBy = normalized.updatedBy;
+            saveState();
+            renderAll();
+        }
+
+        function startCloudListener() {
+            stopCloudListener();
+            if (!isCloudEnabled()) {
+                cloudConnected = false;
+                updateSyncBadgeUI();
+                return;
+            }
+
+            cloudConnected = false;
+            updateSyncBadgeUI();
+
+            fetch(buildRoomUrl())
+                .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+                .then(data => {
+                    cloudConnected = true;
+                    updateSyncBadgeUI();
+                    if (data) {
+                        applyCloudData(data);
+                    } else {
+                        pushSharedStateToCloud();
+                    }
+                })
+                .catch(err => {
+                    console.warn('初始讀取 Firebase 失敗：', err);
+                    updateSyncBadgeUI();
+                });
+
+            try {
+                sseSource = new EventSource(buildSseUrl());
+                sseSource.addEventListener('open', () => {
+                    cloudConnected = true;
+                    updateSyncBadgeUI();
+                });
+                sseSource.addEventListener('put', (event) => {
+                    try {
+                        const msg = JSON.parse(event.data);
+                        if (msg.path === '/' && msg.data) {
+                            applyCloudData(msg.data);
+                        } else if (msg.path && msg.path !== '/') {
+                            fetch(buildRoomUrl()).then(r => r.json()).then(d => d && applyCloudData(d));
+                        }
+                    } catch (_) {}
+                });
+                sseSource.addEventListener('patch', () => {
+                    fetch(buildRoomUrl()).then(r => r.json()).then(d => d && applyCloudData(d));
+                });
+                sseSource.addEventListener('error', () => {
+                    cloudConnected = false;
+                    updateSyncBadgeUI();
+                });
+            } catch (err) {
+                console.warn('建立 SSE 監聽失敗：', err);
+            }
+        }
+
+        function stopCloudListener() {
+            if (sseSource) {
+                sseSource.close();
+                sseSource = null;
+            }
+            cloudConnected = false;
+            updateSyncBadgeUI();
+        }
+
+        function openSyncModal() {
+            document.getElementById('syncRoomInput').value = syncSettings.roomId || 'sharon543-quiz-room1';
+            document.getElementById('syncDbUrlInput').value = syncSettings.databaseURL || '';
+            document.getElementById('syncApiKeyInput').value = syncSettings.apiKey || '';
+            const modal = document.getElementById('syncModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('syncModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSyncSettings() {
+            const roomId = document.getElementById('syncRoomInput').value.trim() || 'sharon543-quiz-room1';
+            const databaseURL = document.getElementById('syncDbUrlInput').value.trim().replace(/\/+$/, '');
+            const apiKey = document.getElementById('syncApiKeyInput').value.trim();
+
+            syncSettings = { roomId, databaseURL, apiKey };
+            saveSyncSettingsToStorage(syncSettings);
+            closeSyncModal();
+            startCloudListener();
+            showToast(databaseURL ? `已設定同步房間「${roomId}」` : '已切回本機模式');
+        }
+
+        function disableCloudSync() {
+            syncSettings = { apiKey: '', databaseURL: '', roomId: syncSettings.roomId || 'sharon543-quiz-room1' };
+            saveSyncSettingsToStorage(syncSettings);
+            stopCloudListener();
+            closeSyncModal();
+            showToast('已停用雲端同步，改為本機儲存');
+        }
 
         function isMirrorViewActive() {
             return appState.activeCategoryIndex === MIRROR_VIEW_INDEX;
@@ -793,6 +1116,7 @@
             renderRemainingList();
             updateSoundUI();
             updateSpoilerUI();
+            updateSyncBadgeUI();
             switchRightTab(appState.rightTab, false);
         }
 
@@ -983,6 +1307,7 @@
             cat.lastDrawnQuestion = chosenQuestion;
 
             saveState();
+            pushSharedStateToCloud();
             playWinSound();
 
             const questionText = document.getElementById('questionText');
@@ -1089,6 +1414,7 @@
             cat.initialQuestions.push(val);
             input.value = '';
             saveState();
+            pushSharedStateToCloud();
             renderCategoryTabs();
             renderActiveCategoryWorkspace();
             renderRemainingList();
@@ -1103,6 +1429,7 @@
             const initIdx = cat.initialQuestions.indexOf(removed);
             if (initIdx !== -1) cat.initialQuestions.splice(initIdx, 1);
             saveState();
+            pushSharedStateToCloud();
             renderCategoryTabs();
             renderActiveCategoryWorkspace();
             renderRemainingList();
@@ -1202,6 +1529,7 @@
         function saveCategoryNamesOnly() {
             syncInputsToNames();
             saveState();
+            pushSharedStateToCloud();
             renderAll();
             selectModalTargetCategory(modalTargetCatIndex, false);
             showToast('4 個抽題庫名稱已更新並儲存！');
@@ -1272,6 +1600,7 @@
             if (lines.length === 0) {
                 showToast('題目輸入框目前沒有有效題目，僅更新分類名稱', 'warn');
                 saveState();
+                pushSharedStateToCloud();
                 closeManageModal();
                 renderAll();
                 return;
@@ -1291,6 +1620,7 @@
 
             appState.activeCategoryIndex = modalTargetCatIndex;
             saveState();
+            pushSharedStateToCloud();
             closeManageModal();
             renderAll();
         }
@@ -1342,6 +1672,7 @@
             }
 
             saveState();
+            pushSharedStateToCloud();
             closeResetModal();
             renderAll();
         }
@@ -1491,6 +1822,7 @@
 
         loadState();
         renderAll();
+        startCloudListener();
     </script>
 </body>
 </html>
