@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>多分類線上題目抽選器 | 4大獨立題庫・不重複抽籤系統</title>
+    <title>多分類線上題目抽選器 | 5大分類・不重複抽籤系統</title>
     <!-- 引入 Tailwind CSS CDN，無需編譯即可直接部署於 GitHub Pages -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts Noto Sans TC 與 Inter -->
@@ -31,7 +31,6 @@
         }
     </script>
     <style>
-        /* 自定義捲軸樣式 */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -47,7 +46,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* 全螢幕投影模式時的文字微調 */
         #stageCard:fullscreen {
             border-radius: 0;
             display: flex;
@@ -66,7 +64,6 @@
     <!-- 頂部導覽列 -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <!-- 品牌標題 -->
             <div class="flex items-center gap-3">
                 <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md transition-colors duration-300 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,27 +72,23 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">多分類線上題目抽選器</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">4 大獨立題庫・不重複抽籤・自動進度保存</p>
+                    <p class="text-xs text-slate-500 hidden sm:block">4 大抽題庫 + 比手畫腳即時檢視・自動進度保存</p>
                 </div>
             </div>
 
-            <!-- 右側功能按鈕群 -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <!-- 音效開關按鈕 -->
                 <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="切換抽籤音效">
                     <span id="soundIcon">🔇</span>
                     <span class="hidden md:inline" id="soundLabel">音效已靜音</span>
                 </button>
 
-                <!-- 全部重置按鈕 -->
-                <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部 4 個分類的抽題進度">
+                <button onclick="openResetModal('all')" class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="重置全部題庫抽題進度">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                     <span class="hidden sm:inline">重置全部分類</span>
                 </button>
 
-                <!-- 多分類題庫管理 / 匯入按鈕 -->
                 <button onclick="openManageModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -107,39 +100,39 @@
         </div>
     </header>
 
-    <!-- 全域提示訊息框 (Toast Notification) -->
+    <!-- 全域提示訊息框 -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- 主要內容區域 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
-        <!-- 頂部醒目：4 大題庫分類切換分頁 -->
+        <!-- 頂部：5 大分類切換分頁 -->
         <section aria-label="題庫分類選擇">
             <div class="flex items-center justify-between mb-2.5 px-1">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                    選擇要抽選的題庫分類（點擊切換）
+                    選擇要抽選或檢視的分類（點擊切換）
                 </span>
                 <span id="globalOverviewText" class="text-xs font-semibold text-slate-500">
-                    全題庫總進度：已抽 0 / 219 題
+                    抽題庫總進度：已抽 0 / 219 題
                 </span>
             </div>
 
-            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <!-- 由 JavaScript 動態渲染 4 張分類切換卡片 -->
+            <div id="categoryTabsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- 由 JavaScript 動態渲染 5 張分類切換卡片 -->
             </div>
         </section>
 
-        <!-- 雙欄主工作區：左側抽題舞台 + 右側紀錄/題庫預覽 -->
+        <!-- 雙欄主工作區 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
             <!-- 左側主舞台 (佔 7 欄) -->
             <div class="lg:col-span-7 flex flex-col gap-5">
 
-                <!-- 當前分類數據統計列 -->
+                <!-- 數據統計列 -->
                 <div class="grid grid-cols-3 gap-3 sm:gap-4">
                     <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm text-center">
-                        <p class="text-xs font-medium text-slate-500 mb-1">本類總題數</p>
+                        <p id="totalStatLabel" class="text-xs font-medium text-slate-500 mb-1">本類總題數</p>
                         <p id="totalCountDisplay" class="text-2xl sm:text-3xl font-black text-slate-800">11</p>
                     </div>
                     <div id="remainingStatCard" class="bg-white rounded-2xl p-3.5 sm:p-4 border-2 border-indigo-200 shadow-sm text-center transition-colors">
@@ -147,18 +140,17 @@
                         <p id="remainingCountDisplay" class="text-2xl sm:text-3xl font-black text-indigo-600">11</p>
                     </div>
                     <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm text-center">
-                        <p class="text-xs font-medium text-slate-500 mb-1">本類已抽出</p>
+                        <p id="drawnStatLabel" class="text-xs font-medium text-slate-500 mb-1">本類已抽出</p>
                         <p id="drawnCountDisplay" class="text-2xl sm:text-3xl font-black text-slate-700">0</p>
                     </div>
                 </div>
 
-                <!-- 抽籤主顯示舞台卡片 -->
+                <!-- 抽籤 / 檢視主顯示舞台卡片 -->
                 <div id="stageCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden flex flex-col transition-all">
-                    <!-- 舞台頂部狀態列 -->
                     <div id="stageHeaderBar" class="bg-slate-900 text-white px-5 sm:px-6 py-3.5 flex items-center justify-between gap-2 transition-colors duration-300">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span id="stageCategoryBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-500 text-white shrink-0">
-                                你畫我猜-抽搭檔
+                                比手畫腳-抽搭檔
                             </span>
                             <span id="stageStatusText" class="text-xs sm:text-sm font-medium text-slate-300 truncate">準備就緒・點擊下方按鈕開始</span>
                         </div>
@@ -173,7 +165,7 @@
                         </div>
                     </div>
 
-                    <!-- 題目顯示核心區 -->
+                    <!-- 核心顯示區 -->
                     <div class="p-6 sm:p-10 min-h-[260px] sm:min-h-[310px] flex-1 flex flex-col items-center justify-center text-center relative bg-gradient-to-b from-white to-slate-50/70">
 
                         <!-- 初始引導畫面 -->
@@ -181,8 +173,8 @@
                             <div id="emptyStageIcon" class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner transition-colors">
                                 🎯
                             </div>
-                            <h2 id="emptyStageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">目前題庫：你畫我猜-抽搭檔</h2>
-                            <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
+                            <h2 id="emptyStageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">目前題庫：比手畫腳-抽搭檔</h2>
+                            <p id="emptyStageDesc" class="text-sm sm:text-base text-slate-500 leading-relaxed">
                                 此分類目前共有 <span id="introCountText" class="font-bold text-slate-800">11</span> 道題目。每次抽出的題目將會從本分類題庫中永久移除，保證絕不重複！
                             </p>
                         </div>
@@ -214,27 +206,27 @@
                                 <span>複製當前題目</span>
                             </button>
 
-                            <button onclick="openManageModal(appState.activeCategoryIndex)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm">
+                            <button id="editCategoryBtn" onclick="openManageModal(appState.activeCategoryIndex)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm">
                                 <span>✏️ 編輯本類題庫</span>
                             </button>
                         </div>
 
-                        <button onclick="openResetModal('current')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200/70 hover:bg-rose-100 transition flex items-center gap-1.5">
+                        <button id="resetCategoryBtn" onclick="openResetModal('current')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200/70 hover:bg-rose-100 transition flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                             </svg>
-                            <span>重置本分類</span>
+                            <span id="resetCategoryBtnText">重置本分類</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 巨型主抽選按鈕 -->
+                <!-- 巨型主抽選按鈕（分類五時轉為「僅供檢視」唯讀提示列） -->
                 <button id="drawBtn" onclick="startDraw()" class="w-full py-5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer">
                     <span id="drawBtnIcon" class="text-2xl sm:text-3xl">🎲</span>
-                    <span id="drawBtnText">抽選「你畫我猜-抽搭檔」</span>
+                    <span id="drawBtnText">抽選「比手畫腳-抽搭檔」</span>
                 </button>
 
-                <!-- 當前分類抽題進度條 -->
+                <!-- 抽題進度條 -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
                     <div class="flex justify-between text-xs font-semibold text-slate-500 mb-2">
                         <span id="progressLabelText">本分類抽題進度</span>
@@ -246,17 +238,16 @@
                 </div>
             </div>
 
-            <!-- 右側資訊面板：當前分類的已抽出紀錄 & 剩餘題庫預覽 (佔 5 欄) -->
+            <!-- 右側資訊面板 (佔 5 欄) -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[570px] lg:h-[650px]">
 
-                <!-- 分頁切換標籤列 -->
                 <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1.5 shrink-0">
                     <button id="tabHistoryBtn" onclick="switchRightTab('history')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm">
-                        <span>本類已抽出紀錄</span>
+                        <span id="tabHistoryLabel">本類已抽出紀錄</span>
                         <span id="tabHistoryBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700 font-extrabold">0</span>
                     </button>
                     <button id="tabRemainingBtn" onclick="switchRightTab('remaining')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:bg-white/60">
-                        <span>本類剩餘題庫</span>
+                        <span id="tabRemainingLabel">本類剩餘題庫</span>
                         <span id="tabRemainingBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-200/80 text-slate-700 font-extrabold">11</span>
                     </button>
                 </div>
@@ -264,12 +255,12 @@
                 <!-- 分頁 1：已抽出紀錄面板 -->
                 <div id="panelHistory" class="flex-1 flex flex-col overflow-hidden">
                     <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-white shrink-0">
-                        <span class="text-xs font-medium text-slate-500">最新抽出在最上方</span>
+                        <span id="historyTopHint" class="text-xs font-medium text-slate-500">最新抽出在最上方</span>
                         <div class="flex items-center gap-1.5">
                             <button onclick="exportHistory('current', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="匯出目前分類的抽出紀錄 (CSV)">
                                 匯出本類 CSV
                             </button>
-                            <button onclick="exportHistory('all', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition" title="匯出全部 4 個分類的完整抽取明細 (CSV)">
+                            <button onclick="exportHistory('all', 'csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition" title="匯出全部分類的完整抽取明細 (CSV)">
                                 匯出全部分類 CSV
                             </button>
                         </div>
@@ -285,12 +276,12 @@
                             <span id="spoilerIcon">👁️</span>
                             <span id="spoilerText">隱藏題目內容（防劇透）</span>
                         </button>
-                        <button onclick="openManageModal(appState.activeCategoryIndex)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">
+                        <button id="bulkManageLink" onclick="openManageModal(getSourceCategoryIndex())" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">
                             批量管理
                         </button>
                     </div>
 
-                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex gap-2 shrink-0">
+                    <div id="quickAddBar" class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex gap-2 shrink-0">
                         <input type="text" id="quickAddInput" placeholder="輸入新題目按 Enter 加入本分類..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" onkeypress="if(event.key === 'Enter') quickAddQuestion()">
                         <button onclick="quickAddQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition">
                             + 加入
@@ -307,18 +298,18 @@
     <!-- 頁尾說明 -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
-            <p>4 個分類的名稱、剩餘題庫與已抽出紀錄皆自動儲存於瀏覽器本機空間（LocalStorage），重新整理不會遺失。</p>
+            <p>題庫與抽題紀錄自動儲存於瀏覽器本機空間（LocalStorage）；「比手畫腳-猜題者檢視」即時連動「比手畫腳-主持人控制」抽選結果。</p>
             <p>GitHub Pages 單檔免後端版本</p>
         </div>
     </footer>
 
-    <!-- 彈窗 1：多分類題庫管理、重新命名與批量匯入 Modal -->
+    <!-- 彈窗 1：題庫管理、重新命名與批量匯入 Modal -->
     <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-pop-in">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <div>
-                    <h3 class="text-lg font-extrabold text-slate-900">多分類題庫管理與匯入</h3>
-                    <p class="text-xs text-slate-500">可分別自訂 4 個分類名稱，並為各分類匯入或追加獨立題目</p>
+                    <h3 class="text-lg font-extrabold text-slate-900">題庫管理與匯入</h3>
+                    <p class="text-xs text-slate-500">可自訂 4 個抽題庫名稱與題目；「比手畫腳-猜題者檢視」為唯讀連動分頁</p>
                 </div>
                 <button onclick="closeManageModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,7 +321,7 @@
             <div class="p-6 overflow-y-auto space-y-6 flex-1">
                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 1：自訂 4 個題庫分類名稱</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">步驟 1：自訂 4 個抽題庫分類名稱</h4>
                         <button onclick="saveCategoryNamesOnly()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
                             僅儲存名稱變更
                         </button>
@@ -444,17 +435,20 @@
         </div>
     </div>
 
-    <!-- JavaScript 核心邏輯（已代入您的 4 個分類與全部 219 題） -->
+    <!-- JavaScript 核心邏輯 -->
     <script>
-        const STORAGE_KEY = 'github_multi_category_question_picker_v3_4cats';
+        const STORAGE_KEY = 'github_multi_category_question_picker_v5_titles';
+        const DRAWABLE_CATEGORY_COUNT = 4;
+        const MIRROR_VIEW_INDEX = 4; // 分類五：比手畫腳-猜題者檢視（唯讀連動分類四）
+        const MIRROR_SOURCE_INDEX = 3;
 
         const CATEGORY_THEMES = [
             {
                 id: 'cat_0',
-                defaultName: '你畫我猜-抽搭檔',
+                defaultName: '比手畫腳-抽搭檔',
                 icon: '🎨',
+                roleBadge: '抽題庫 1',
                 accentBg: 'bg-indigo-600',
-                accentHover: 'hover:bg-indigo-700',
                 gradientBtn: 'from-indigo-600 via-violet-600 to-indigo-600',
                 softBg: 'bg-indigo-50',
                 softText: 'text-indigo-700',
@@ -468,8 +462,8 @@
                 id: 'cat_1',
                 defaultName: '超級大腦-抽題目',
                 icon: '🧠',
+                roleBadge: '抽題庫 2',
                 accentBg: 'bg-emerald-600',
-                accentHover: 'hover:bg-emerald-700',
                 gradientBtn: 'from-emerald-600 via-teal-600 to-emerald-600',
                 softBg: 'bg-emerald-50',
                 softText: 'text-emerald-700',
@@ -483,8 +477,8 @@
                 id: 'cat_2',
                 defaultName: '1A2B-抽題目',
                 icon: '🔢',
+                roleBadge: '抽題庫 3',
                 accentBg: 'bg-amber-600',
-                accentHover: 'hover:bg-amber-700',
                 gradientBtn: 'from-amber-600 via-orange-500 to-amber-600',
                 softBg: 'bg-amber-50',
                 softText: 'text-amber-700',
@@ -496,10 +490,10 @@
             },
             {
                 id: 'cat_3',
-                defaultName: '你畫我猜-題目',
+                defaultName: '比手畫腳-主持人控制',
                 icon: '✏️',
+                roleBadge: '抽題庫 4',
                 accentBg: 'bg-rose-600',
-                accentHover: 'hover:bg-rose-700',
                 gradientBtn: 'from-rose-600 via-pink-600 to-rose-600',
                 softBg: 'bg-rose-50',
                 softText: 'text-rose-700',
@@ -508,22 +502,28 @@
                 progressBg: 'bg-rose-600',
                 statBorder: 'border-rose-200',
                 statText: 'text-rose-600'
+            },
+            {
+                id: 'cat_4_mirror',
+                defaultName: '比手畫腳-猜題者檢視',
+                icon: '👀',
+                roleBadge: '連動分類四・唯讀',
+                accentBg: 'bg-purple-600',
+                gradientBtn: 'from-purple-600 via-fuchsia-600 to-purple-600',
+                softBg: 'bg-purple-50',
+                softText: 'text-purple-700',
+                borderActive: 'border-purple-500 ring-2 ring-purple-500/20',
+                badgeBg: 'bg-purple-600',
+                progressBg: 'bg-purple-600',
+                statBorder: 'border-purple-200',
+                statText: 'text-purple-600'
             }
         ];
 
         const CUSTOM_QUESTION_BANK = {
             cat_0: [
-                '桂芬姐',
-                '妤安',
-                '冠亨',
-                '采妤',
-                '兆薇',
-                '尚宸',
-                '林延勲律師',
-                '劉杰',
-                '美均',
-                '千容',
-                '昱涵'
+                '桂芬姐', '妤安', '冠亨', '采妤', '兆薇', '尚宸',
+                '林延勲律師', '劉杰', '美均', '千容', '昱涵'
             ],
             cat_1: [
                 '20秒內說出5個台灣的縣市，順序必須由北到南排列',
@@ -606,14 +606,24 @@
             ]
         };
 
-        const CATEGORY_COUNT = CATEGORY_THEMES.length;
-
         function createCategoryData(index) {
+            if (index === MIRROR_VIEW_INDEX) {
+                return {
+                    id: CATEGORY_THEMES[index].id,
+                    name: CATEGORY_THEMES[index].defaultName,
+                    isMirrorView: true,
+                    initialQuestions: [],
+                    remainingQuestions: [],
+                    history: [],
+                    lastDrawnQuestion: null
+                };
+            }
             const theme = CATEGORY_THEMES[index];
             const sourceList = [...(CUSTOM_QUESTION_BANK[theme.id] || [])];
             return {
                 id: theme.id,
                 name: theme.defaultName,
+                isMirrorView: false,
                 initialQuestions: [...sourceList],
                 remainingQuestions: [...sourceList],
                 history: [],
@@ -624,7 +634,7 @@
         function createDefaultState() {
             return {
                 activeCategoryIndex: 0,
-                categories: Array.from({ length: CATEGORY_COUNT }, (_, idx) => createCategoryData(idx)),
+                categories: Array.from({ length: CATEGORY_THEMES.length }, (_, idx) => createCategoryData(idx)),
                 soundEnabled: false,
                 spoilerHidden: false,
                 rightTab: 'history'
@@ -637,8 +647,23 @@
         let resetTargetMode = 'current';
         let modalTargetCatIndex = 0;
 
-        function getActiveCat() {
+        function isMirrorViewActive() {
+            return appState.activeCategoryIndex === MIRROR_VIEW_INDEX;
+        }
+
+        function getDataCat() {
+            if (isMirrorViewActive()) {
+                return appState.categories[MIRROR_SOURCE_INDEX];
+            }
             return appState.categories[appState.activeCategoryIndex];
+        }
+
+        function getDisplayCat() {
+            return appState.categories[appState.activeCategoryIndex];
+        }
+
+        function getSourceCategoryIndex() {
+            return isMirrorViewActive() ? MIRROR_SOURCE_INDEX : appState.activeCategoryIndex;
         }
 
         function getTheme(index) {
@@ -650,19 +675,26 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.categories) && parsed.categories.length === CATEGORY_COUNT) {
+                if (Array.isArray(parsed.categories) && parsed.categories.length === CATEGORY_THEMES.length) {
                     appState = {
                         ...createDefaultState(),
                         ...parsed,
-                        categories: parsed.categories.map((cat, idx) => ({
-                            ...createCategoryData(idx),
-                            ...cat,
-                            name: (cat.name && cat.name.trim()) ? cat.name.trim() : CATEGORY_THEMES[idx].defaultName,
-                            initialQuestions: Array.isArray(cat.initialQuestions) ? cat.initialQuestions : [],
-                            remainingQuestions: Array.isArray(cat.remainingQuestions) ? cat.remainingQuestions : [],
-                            history: Array.isArray(cat.history) ? cat.history : [],
-                            lastDrawnQuestion: cat.lastDrawnQuestion || null
-                        }))
+                        categories: parsed.categories.map((cat, idx) => {
+                            const base = createCategoryData(idx);
+                            if (idx === MIRROR_VIEW_INDEX) {
+                                return base;
+                            }
+                            return {
+                                ...base,
+                                ...cat,
+                                isMirrorView: false,
+                                name: (cat.name && cat.name.trim()) ? cat.name.trim() : CATEGORY_THEMES[idx].defaultName,
+                                initialQuestions: Array.isArray(cat.initialQuestions) ? cat.initialQuestions : [],
+                                remainingQuestions: Array.isArray(cat.remainingQuestions) ? cat.remainingQuestions : [],
+                                history: Array.isArray(cat.history) ? cat.history : [],
+                                lastDrawnQuestion: cat.lastDrawnQuestion || null
+                            };
+                        })
                     };
                 }
             } catch (e) {
@@ -683,8 +715,13 @@
             appState.activeCategoryIndex = index;
             saveState();
             renderAll();
-            const cat = getActiveCat();
-            showToast(`已切換至「${cat.name}」（剩餘 ${cat.remainingQuestions.length} 題）`);
+            const displayCat = getDisplayCat();
+            const dataCat = getDataCat();
+            if (index === MIRROR_VIEW_INDEX) {
+                showToast(`已切換至「${displayCat.name}」（同步「${dataCat.name}」最新結果）`);
+            } else {
+                showToast(`已切換至「${displayCat.name}」（剩餘 ${dataCat.remainingQuestions.length} 題）`);
+            }
         }
 
         function renderCategoryTabs() {
@@ -694,46 +731,51 @@
             let totalAll = 0;
             let drawnAll = 0;
 
+            for (let idx = 0; idx < DRAWABLE_CATEGORY_COUNT; idx++) {
+                totalAll += appState.categories[idx].initialQuestions.length;
+                drawnAll += appState.categories[idx].history.length;
+            }
+
             appState.categories.forEach((cat, idx) => {
                 const theme = getTheme(idx);
                 const isActive = idx === appState.activeCategoryIndex;
-                const total = cat.initialQuestions.length;
-                const remaining = cat.remainingQuestions.length;
-                const drawn = cat.history.length;
+                const isMirror = idx === MIRROR_VIEW_INDEX;
+                const sourceCat = isMirror ? appState.categories[MIRROR_SOURCE_INDEX] : cat;
 
-                totalAll += total;
-                drawnAll += drawn;
+                const total = sourceCat.initialQuestions.length;
+                const remaining = sourceCat.remainingQuestions.length;
+                const drawn = sourceCat.history.length;
 
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.onclick = () => switchCategory(idx);
-                card.className = `text-left p-4 rounded-2xl border bg-white transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                card.className = `text-left p-3.5 rounded-2xl border bg-white transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                     isActive
                         ? `${theme.borderActive} shadow-md`
                         : 'border-slate-200/90 hover:border-slate-300 opacity-85 hover:opacity-100 shadow-sm'
                 }`;
 
+                const statusBadgeHtml = isMirror
+                    ? `<span class="px-2 py-0.5 rounded-full font-extrabold bg-purple-50 text-purple-700">僅供檢視</span>`
+                    : `<span class="px-2 py-0.5 rounded-full font-extrabold ${remaining > 0 ? `${theme.softBg} ${theme.softText}` : 'bg-slate-100 text-slate-400'}">剩餘 ${remaining} 題</span>`;
+
                 card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl ${theme.softBg} ${theme.softText} flex items-center justify-center text-lg shrink-0 font-bold">
-                                ${theme.icon}
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl ${theme.softBg} ${theme.softText} flex items-center justify-center text-lg shrink-0 font-bold">
+                            ${theme.icon}
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider ${isActive ? theme.softText : 'text-slate-400'}">
+                                分類 ${idx + 1}・${theme.roleBadge}
                             </span>
-                            <div class="min-w-0">
-                                <span class="block text-[11px] font-bold uppercase tracking-wider ${isActive ? theme.softText : 'text-slate-400'}">
-                                    分類 ${idx + 1} ${isActive ? '・目前選中' : ''}
-                                </span>
-                                <span class="block text-sm sm:text-base font-extrabold text-slate-900 truncate">
-                                    ${escapeHtml(cat.name)}
-                                </span>
-                            </div>
+                            <span class="block text-sm font-extrabold text-slate-900 truncate">
+                                ${escapeHtml(cat.name)}
+                            </span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
                         <span class="text-slate-500">已抽 <strong class="text-slate-700">${drawn}</strong> / ${total}</span>
-                        <span class="px-2 py-0.5 rounded-full font-extrabold ${remaining > 0 ? `${theme.softBg} ${theme.softText}` : 'bg-slate-100 text-slate-400'}">
-                            剩餘 ${remaining} 題
-                        </span>
+                        ${statusBadgeHtml}
                     </div>
                 `;
 
@@ -741,7 +783,7 @@
             });
 
             document.getElementById('globalOverviewText').textContent =
-                `全題庫總進度：已抽 ${drawnAll} / ${totalAll} 題`;
+                `抽題庫總進度：已抽 ${drawnAll} / ${totalAll} 題`;
         }
 
         function renderAll() {
@@ -755,12 +797,19 @@
         }
 
         function renderActiveCategoryWorkspace() {
-            const cat = getActiveCat();
+            const displayCat = getDisplayCat();
+            const dataCat = getDataCat();
+            const isMirror = isMirrorViewActive();
             const theme = getTheme(appState.activeCategoryIndex);
-            const total = cat.initialQuestions.length;
-            const remaining = cat.remainingQuestions.length;
-            const drawn = cat.history.length;
+
+            const total = dataCat.initialQuestions.length;
+            const remaining = dataCat.remainingQuestions.length;
+            const drawn = dataCat.history.length;
             const percent = total > 0 ? Math.round((drawn / total) * 100) : 0;
+
+            document.getElementById('totalStatLabel').textContent = isMirror ? '分類四總題數' : '本類總題數';
+            document.getElementById('remainingStatLabel').textContent = isMirror ? '分類四剩餘題庫' : '本類剩餘題庫';
+            document.getElementById('drawnStatLabel').textContent = isMirror ? '分類四已抽出' : '本類已抽出';
 
             document.getElementById('totalCountDisplay').textContent = total;
             document.getElementById('remainingCountDisplay').textContent = remaining;
@@ -774,18 +823,32 @@
             remDisplay.className = `text-2xl sm:text-3xl font-black ${theme.statText}`;
 
             const badge = document.getElementById('stageCategoryBadge');
-            badge.textContent = cat.name;
+            badge.textContent = displayCat.name;
             badge.className = `px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${theme.badgeBg} text-white shrink-0`;
 
             const emptyIcon = document.getElementById('emptyStageIcon');
             emptyIcon.className = `w-16 h-16 rounded-2xl ${theme.softBg} ${theme.softText} flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner transition-colors`;
-            document.getElementById('emptyStageTitle').textContent = `目前題庫：${cat.name}`;
-            document.getElementById('introCountText').textContent = remaining;
-            document.getElementById('finishedStageTitle').textContent = `「${cat.name}」已全數抽完！`;
+            emptyIcon.textContent = isMirror ? '👀' : '🎯';
 
             const drawBtn = document.getElementById('drawBtn');
+            const drawBtnIcon = document.getElementById('drawBtnIcon');
             const drawBtnText = document.getElementById('drawBtnText');
-            drawBtn.className = `w-full py-5 px-8 rounded-2xl bg-gradient-to-r ${theme.gradientBtn} hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer`;
+            const editBtn = document.getElementById('editCategoryBtn');
+            const resetBtnText = document.getElementById('resetCategoryBtnText');
+
+            if (isMirror) {
+                editBtn.classList.add('hidden');
+                resetBtnText.textContent = '重置分類四';
+                drawBtn.disabled = true;
+                drawBtn.className = 'w-full py-4 px-6 rounded-2xl bg-purple-50 border-2 border-purple-200 text-purple-800 font-extrabold text-base sm:text-lg shadow-sm flex items-center justify-center gap-2.5 cursor-not-allowed';
+                drawBtnIcon.textContent = '🔒';
+                drawBtnText.textContent = `僅供檢視・抽選請至「${dataCat.name}」操作`;
+            } else {
+                editBtn.classList.remove('hidden');
+                resetBtnText.textContent = '重置本分類';
+                drawBtnIcon.textContent = '🎲';
+                drawBtn.className = `w-full py-5 px-8 rounded-2xl bg-gradient-to-r ${theme.gradientBtn} hover:opacity-95 active:scale-[0.99] disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-black text-xl sm:text-2xl tracking-wide shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer`;
+            }
 
             const emptyState = document.getElementById('emptyStageState');
             const questionContainer = document.getElementById('questionDisplayContainer');
@@ -795,46 +858,60 @@
 
             if (isDrawing) return;
 
-            if (cat.lastDrawnQuestion) {
+            if (dataCat.lastDrawnQuestion) {
                 emptyState.classList.add('hidden');
                 finishedState.classList.add('hidden');
                 questionContainer.classList.remove('hidden');
-                document.getElementById('questionText').textContent = cat.lastDrawnQuestion;
+                document.getElementById('questionText').textContent = dataCat.lastDrawnQuestion;
 
                 currentDrawBadge.textContent = `第 ${drawn} 抽`;
                 currentDrawBadge.classList.remove('hidden');
                 copyBtn.disabled = false;
 
-                if (remaining === 0) {
+                if (isMirror) {
+                    document.getElementById('stageStatusText').textContent = `同步自「${dataCat.name}」・僅供檢視`;
+                } else if (remaining === 0) {
                     document.getElementById('stageStatusText').textContent = `本分類全部 ${total} 題已抽出完畢`;
                     drawBtn.disabled = true;
-                    drawBtnText.textContent = `「${cat.name}」已全數抽完`;
+                    drawBtnText.textContent = `「${displayCat.name}」已全數抽完`;
                 } else {
                     document.getElementById('stageStatusText').textContent = `本分類尚餘 ${remaining} 題可抽`;
                     drawBtn.disabled = false;
-                    drawBtnText.textContent = `抽選「${cat.name}」`;
+                    drawBtnText.textContent = `抽選「${displayCat.name}」`;
                 }
             } else {
                 questionContainer.classList.add('hidden');
                 currentDrawBadge.classList.add('hidden');
                 copyBtn.disabled = true;
 
-                if (remaining === 0) {
+                if (isMirror) {
+                    finishedState.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    document.getElementById('emptyStageTitle').textContent = '尚未有主持人抽選結果';
+                    document.getElementById('emptyStageDesc').innerHTML =
+                        `請先切換至「<strong class="text-slate-800">${escapeHtml(dataCat.name)}</strong>」進行抽選，抽出的題目會即時同步顯示在這裡。`;
+                    document.getElementById('stageStatusText').textContent = '等待主持人抽選結果・僅供檢視';
+                } else if (remaining === 0) {
                     emptyState.classList.add('hidden');
                     finishedState.classList.remove('hidden');
+                    document.getElementById('finishedStageTitle').textContent = `「${displayCat.name}」已全數抽完！`;
                     document.getElementById('stageStatusText').textContent = '目前無可用題目';
                     drawBtn.disabled = true;
                     drawBtnText.textContent = total === 0 ? '此分類尚無題目，請先匯入' : '本分類已全數抽完';
                 } else {
                     finishedState.classList.add('hidden');
                     emptyState.classList.remove('hidden');
+                    document.getElementById('emptyStageTitle').textContent = `目前題庫：${displayCat.name}`;
+                    document.getElementById('emptyStageDesc').innerHTML =
+                        `此分類目前共有 <span id="introCountText" class="font-bold text-slate-800">${remaining}</span> 道題目。每次抽出的題目將會從本分類題庫中永久移除，保證絕不重複！`;
                     document.getElementById('stageStatusText').textContent = '準備就緒・點擊下方按鈕開始';
                     drawBtn.disabled = false;
-                    drawBtnText.textContent = `抽選「${cat.name}」`;
+                    drawBtnText.textContent = `抽選「${displayCat.name}」`;
                 }
             }
 
-            document.getElementById('progressLabelText').textContent = `「${cat.name}」抽題進度`;
+            document.getElementById('progressLabelText').textContent =
+                isMirror ? `「${dataCat.name}」抽題進度（唯讀）` : `「${displayCat.name}」抽題進度`;
             document.getElementById('progressPercentText').textContent = `${percent}% (${drawn} / ${total})`;
             const bar = document.getElementById('progressBarFill');
             bar.className = `${theme.progressBg} h-full rounded-full transition-all duration-500`;
@@ -842,7 +919,8 @@
         }
 
         function startDraw() {
-            const cat = getActiveCat();
+            if (isMirrorViewActive()) return;
+            const cat = getDataCat();
             if (isDrawing || cat.remainingQuestions.length === 0) return;
 
             isDrawing = true;
@@ -887,7 +965,7 @@
         }
 
         function finalizeDraw(removedIndex, chosenQuestion) {
-            const cat = getActiveCat();
+            const cat = getDataCat();
             cat.remainingQuestions.splice(removedIndex, 1);
 
             const drawOrder = cat.history.length + 1;
@@ -921,22 +999,26 @@
         }
 
         function renderHistoryList() {
-            const cat = getActiveCat();
+            const dataCat = getDataCat();
+            const isMirror = isMirrorViewActive();
             const container = document.getElementById('historyListContainer');
-            document.getElementById('tabHistoryBadge').textContent = cat.history.length;
 
-            if (cat.history.length === 0) {
+            document.getElementById('tabHistoryLabel').textContent = isMirror ? '分類四已抽出紀錄' : '本類已抽出紀錄';
+            document.getElementById('tabRemainingLabel').textContent = isMirror ? '分類四剩餘題庫' : '本類剩餘題庫';
+            document.getElementById('tabHistoryBadge').textContent = dataCat.history.length;
+
+            if (dataCat.history.length === 0) {
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-10 px-4">
                         <span class="text-4xl mb-2">📭</span>
-                        <p class="text-sm font-semibold text-slate-500">「${escapeHtml(cat.name)}」尚未抽出任何題目</p>
-                        <p class="text-xs mt-1">按下左側抽選按鈕後，抽出的題目會顯示在這裡</p>
+                        <p class="text-sm font-semibold text-slate-500">「${escapeHtml(dataCat.name)}」尚未抽出任何題目</p>
+                        <p class="text-xs mt-1">${isMirror ? '至主持人控制分頁抽選後，紀錄會同步顯示於此' : '按下左側抽選按鈕後，抽出的題目會顯示在這裡'}</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = cat.history.map((item, idx) => {
+            container.innerHTML = dataCat.history.map((item, idx) => {
                 const isLatest = idx === 0;
                 return `
                     <div class="p-3.5 rounded-2xl border ${isLatest ? 'bg-amber-50/60 border-amber-200 shadow-sm' : 'bg-slate-50/70 border-slate-200/70'} flex items-start gap-3 transition">
@@ -956,25 +1038,33 @@
         }
 
         function renderRemainingList() {
-            const cat = getActiveCat();
+            const dataCat = getDataCat();
+            const isMirror = isMirrorViewActive();
             const container = document.getElementById('remainingListContainer');
-            document.getElementById('tabRemainingBadge').textContent = cat.remainingQuestions.length;
 
-            if (cat.remainingQuestions.length === 0) {
+            document.getElementById('tabRemainingBadge').textContent = dataCat.remainingQuestions.length;
+            document.getElementById('quickAddBar').classList.toggle('hidden', isMirror);
+            document.getElementById('bulkManageLink').classList.toggle('hidden', isMirror);
+
+            if (dataCat.remainingQuestions.length === 0) {
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-10 px-4">
                         <span class="text-4xl mb-2">🎉</span>
-                        <p class="text-sm font-semibold text-slate-500">「${escapeHtml(cat.name)}」已無剩餘題目</p>
-                        <p class="text-xs mt-1">可點擊「重置本分類」還原，或前往「題庫管理」新增題目</p>
+                        <p class="text-sm font-semibold text-slate-500">「${escapeHtml(dataCat.name)}」已無剩餘題目</p>
+                        <p class="text-xs mt-1">${isMirror ? '可至主持人控制分頁重置題庫' : '可點擊「重置本分類」還原，或前往「題庫管理」新增題目'}</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = cat.remainingQuestions.map((q, idx) => {
+            container.innerHTML = dataCat.remainingQuestions.map((q, idx) => {
                 const contentHtml = appState.spoilerHidden
                     ? `<span class="inline-block bg-slate-200 text-transparent rounded select-none px-2">已開啟防劇透隱藏題目內容</span>`
                     : `<span class="text-slate-700 font-medium break-words">${escapeHtml(q)}</span>`;
+
+                const removeBtnHtml = isMirror
+                    ? ''
+                    : `<button onclick="removeSingleRemaining(${idx})" title="從此分類剩餘題庫移除" class="text-slate-300 hover:text-rose-500 opacity-70 group-hover:opacity-100 transition p-1 shrink-0">✕</button>`;
 
                 return `
                     <div class="px-3.5 py-2.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-sm transition group">
@@ -982,20 +1072,19 @@
                             <span class="text-xs font-bold text-slate-400 w-6 text-right shrink-0">${idx + 1}.</span>
                             <div class="min-w-0">${contentHtml}</div>
                         </div>
-                        <button onclick="removeSingleRemaining(${idx})" title="從此分類剩餘題庫移除" class="text-slate-300 hover:text-rose-500 opacity-70 group-hover:opacity-100 transition p-1 shrink-0">
-                            ✕
-                        </button>
+                        ${removeBtnHtml}
                     </div>
                 `;
             }).join('');
         }
 
         function quickAddQuestion() {
+            if (isMirrorViewActive()) return;
             const input = document.getElementById('quickAddInput');
             const val = input.value.trim();
             if (!val) return;
 
-            const cat = getActiveCat();
+            const cat = getDataCat();
             cat.remainingQuestions.push(val);
             cat.initialQuestions.push(val);
             input.value = '';
@@ -1007,7 +1096,8 @@
         }
 
         function removeSingleRemaining(index) {
-            const cat = getActiveCat();
+            if (isMirrorViewActive()) return;
+            const cat = getDataCat();
             const removed = cat.remainingQuestions[index];
             cat.remainingQuestions.splice(index, 1);
             const initIdx = cat.initialQuestions.indexOf(removed);
@@ -1060,12 +1150,13 @@
             }
         }
 
-        function openManageModal(targetIndex = appState.activeCategoryIndex) {
-            for (let i = 0; i < CATEGORY_COUNT; i++) {
+        function openManageModal(targetIndex = getSourceCategoryIndex()) {
+            const safeIndex = Math.min(Math.max(targetIndex, 0), DRAWABLE_CATEGORY_COUNT - 1);
+            for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
                 document.getElementById(`catNameInput${i}`).value = appState.categories[i].name;
             }
 
-            selectModalTargetCategory(targetIndex, true);
+            selectModalTargetCategory(safeIndex, true);
             const modal = document.getElementById('manageModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1082,7 +1173,7 @@
             modalTargetCatIndex = idx;
             const cat = appState.categories[idx];
 
-            for (let i = 0; i < CATEGORY_COUNT; i++) {
+            for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
                 const btn = document.getElementById(`modalCatTab${i}`);
                 const theme = getTheme(i);
                 if (i === idx) {
@@ -1102,7 +1193,7 @@
         }
 
         function syncInputsToNames() {
-            for (let i = 0; i < CATEGORY_COUNT; i++) {
+            for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
                 const val = document.getElementById(`catNameInput${i}`).value.trim();
                 appState.categories[i].name = val || CATEGORY_THEMES[i].defaultName;
             }
@@ -1113,7 +1204,7 @@
             saveState();
             renderAll();
             selectModalTargetCategory(modalTargetCatIndex, false);
-            showToast('4 個分類名稱已更新並儲存！');
+            showToast('4 個抽題庫名稱已更新並儲存！');
         }
 
         function clearTextareaForPaste() {
@@ -1206,16 +1297,20 @@
 
         function openResetModal(mode) {
             resetTargetMode = mode;
-            const cat = getActiveCat();
+            const dataCat = getDataCat();
+            const isMirror = isMirrorViewActive();
             const titleEl = document.getElementById('resetModalTitle');
             const descEl = document.getElementById('resetModalDesc');
 
             if (mode === 'all') {
-                titleEl.textContent = '確定要重置「全部 4 個分類」嗎？';
-                descEl.textContent = '這將會清空全部 4 個分類的已抽出紀錄，並將各自原本的題目全部放回剩餘題庫中。';
+                titleEl.textContent = '確定要重置「全部 4 個抽題庫」嗎？';
+                descEl.textContent = '這將會清空全部 4 個抽題庫的已抽出紀錄（含猜題者檢視連動的紀錄），並將各自原本的題目全部放回剩餘題庫中。';
+            } else if (isMirror) {
+                titleEl.textContent = `確定要重置連動的「${dataCat.name}」嗎？`;
+                descEl.textContent = `目前為猜題者檢視分頁；重置將會清空「${dataCat.name}」的已抽出紀錄並還原 ${dataCat.initialQuestions.length} 道題目，猜題者檢視也會同步清空。`;
             } else {
-                titleEl.textContent = `確定要重置「${cat.name}」嗎？`;
-                descEl.textContent = `這將會清空「${cat.name}」的已抽出紀錄，並將該分類原本的 ${cat.initialQuestions.length} 道題目全部放回剩餘題庫。`;
+                titleEl.textContent = `確定要重置「${dataCat.name}」嗎？`;
+                descEl.textContent = `這將會清空「${dataCat.name}」的已抽出紀錄，並將該分類原本的 ${dataCat.initialQuestions.length} 道題目全部放回剩餘題庫。`;
             }
 
             const modal = document.getElementById('resetConfirmModal');
@@ -1231,14 +1326,15 @@
 
         function confirmResetAction() {
             if (resetTargetMode === 'all') {
-                appState.categories.forEach(cat => {
+                for (let i = 0; i < DRAWABLE_CATEGORY_COUNT; i++) {
+                    const cat = appState.categories[i];
                     cat.remainingQuestions = [...cat.initialQuestions];
                     cat.history = [];
                     cat.lastDrawnQuestion = null;
-                });
-                showToast('全部 4 個分類的抽題進度已重置！');
+                }
+                showToast('全部抽題庫進度已重置！');
             } else {
-                const cat = getActiveCat();
+                const cat = getDataCat();
                 cat.remainingQuestions = [...cat.initialQuestions];
                 cat.history = [];
                 cat.lastDrawnQuestion = null;
@@ -1251,7 +1347,7 @@
         }
 
         function copyCurrentQuestion() {
-            const cat = getActiveCat();
+            const cat = getDataCat();
             if (!cat.lastDrawnQuestion) return;
             navigator.clipboard.writeText(cat.lastDrawnQuestion).then(() => {
                 showToast('已複製當前題目至剪貼簿');
@@ -1261,7 +1357,8 @@
         }
 
         function exportHistory(scope, format) {
-            const catsToExport = scope === 'all' ? appState.categories : [getActiveCat()];
+            const drawableCats = appState.categories.slice(0, DRAWABLE_CATEGORY_COUNT);
+            const catsToExport = scope === 'all' ? drawableCats : [getDataCat()];
             const totalRecords = catsToExport.reduce((sum, c) => sum + c.history.length, 0);
 
             if (totalRecords === 0) {
@@ -1287,7 +1384,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const dateStr = new Date().toISOString().slice(0, 10);
-            const prefix = scope === 'all' ? '全部分類' : getActiveCat().name;
+            const prefix = scope === 'all' ? '全部分類' : getDisplayCat().name;
             a.href = url;
             a.download = `${prefix}_抽題紀錄_${dateStr}.${format}`;
             a.click();
