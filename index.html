@@ -974,6 +974,12 @@
             return appState.activeCategoryIndex === MIRROR_VIEW_INDEX;
         }
 
+        function getQuestionTextClass(forMirror = isMirrorViewActive()) {
+            return forMirror
+                ? 'text-[48px] font-extrabold text-slate-900 leading-snug break-words animate-pop-in'
+                : 'text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-normal break-words animate-pop-in';
+        }
+
         function getDataCat() {
             if (isMirrorViewActive()) {
                 return appState.categories[MIRROR_SOURCE_INDEX];
@@ -1186,7 +1192,9 @@
                 emptyState.classList.add('hidden');
                 finishedState.classList.add('hidden');
                 questionContainer.classList.remove('hidden');
-                document.getElementById('questionText').textContent = dataCat.lastDrawnQuestion;
+                const qTextEl = document.getElementById('questionText');
+                qTextEl.textContent = dataCat.lastDrawnQuestion;
+                qTextEl.className = getQuestionTextClass(isMirror);
 
                 currentDrawBadge.textContent = `第 ${drawn} 抽`;
                 currentDrawBadge.classList.remove('hidden');
@@ -1312,7 +1320,7 @@
 
             const questionText = document.getElementById('questionText');
             questionText.textContent = chosenQuestion;
-            questionText.className = 'text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-normal break-words animate-pop-in';
+            questionText.className = getQuestionTextClass(isMirrorViewActive());
 
             document.getElementById('drawBtnIcon').classList.remove('animate-spin');
             isDrawing = false;
